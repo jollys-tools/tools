@@ -226,7 +226,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
     <div class="mbtns">
       <button id="mvMortar" type="button">Move<span class="lg"> mortar</span></button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
-      <button id="mClrM" type="button"><span class="lg">Clear </span>mortar ✕</button><button id="hnBtn" type="button" aria-pressed="true" title="Show B-TAK house numbers">#</button>
+      <button id="mClrM" type="button"><span class="lg">Clear </span>mortar ✕</button><button id="hnBtn" type="button" aria-pressed="true" title="Show house numbers from an earlier match (they change between matches)">#</button>
       <button id="mZin" type="button" aria-label="Zoom in">+</button>
       <button id="mZout" type="button" aria-label="Zoom out">−</button>
       <button id="mFit" type="button">Whole map</button>
@@ -567,7 +567,7 @@ function draw(){
   }
   mx.restore();
   const hs=HOUSES[S.map];
-  if(hs&&S.hn!==false&&mpp>=0.8*d){
+  if(hs&&S.hn===true&&mpp>=0.8*d){
     const fs=Math.round(Math.min(14,Math.max(11,mpp*4/d)))*d;mx.font=`700 ${fs}px "Saira Condensed",sans-serif`;mx.textAlign="center";mx.textBaseline="middle";
     for(const[t,u,v]of hs){const[x,y]=toPx(u,v);if(x<-40*d||y<-20*d||x>w+40*d||y>h+20*d)continue;
       const tw=mx.measureText(t).width+8*d,th=fs+5*d;
@@ -698,8 +698,8 @@ $("mZout").addEventListener("click",()=>zoomAt(mc.width/2,mc.height/2,1/1.6));
 $("mFit").addEventListener("click",()=>{const s=Math.min(mc.width,mc.height)/MV.W;MV.sc=s;MV.ox=(mc.width-MV.W*s)/2;MV.oy=(mc.height-MV.W*s)/2;redraw();});
 $("mClr").addEventListener("click",()=>{const p=MP();if(p){p.t=null;S.R=null;S.B=null;S.tel=null;S.myel=null;for(const id of["range","brg","tel","myel"])$(id).value="";render();}});
 window.syncHn=syncHn;syncHn&&setTimeout(syncHn,0);
-function syncHn(){const b=$("hnBtn");if(!b)return;b.setAttribute("aria-pressed",S.hn!==false);b.hidden=!HOUSES[S.map];}
-$("hnBtn").addEventListener("click",()=>{S.hn=S.hn===false;save();syncHn();redraw();});
+function syncHn(){const b=$("hnBtn");if(!b)return;b.setAttribute("aria-pressed",S.hn===true);b.hidden=!HOUSES[S.map];}
+$("hnBtn").addEventListener("click",()=>{S.hn=S.hn!==true;save();syncHn();redraw();});
 $("mClrM").addEventListener("click",()=>{const p=MP();if(p){p.m=null;p.t=null;MV.placing=false;S.R=null;S.B=null;S.tel=null;S.myel=null;for(const id of["range","brg","tel","myel"])$(id).value="";render();}});
 new ResizeObserver(resize).observe(mc);
 
