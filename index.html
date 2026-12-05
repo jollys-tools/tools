@@ -160,6 +160,7 @@ summary{cursor:pointer;min-height:32px}
 .gform label{font:600 12px Barlow,sans-serif;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase}
 .gform input{font:700 24px "Saira Condensed",sans-serif;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px 10px;min-height:44px;width:100%}
 .gbt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gbt button{min-height:40px}
+.vsec select{width:100%}.vmsg{font-size:11px;line-height:1.3;color:#8a8a8a;margin-top:4px}.vmsg.on{color:#7dff9a}.vmsg.bad{color:#ff6b6b}
 .gerr{font:600 13px Barlow,sans-serif;color:#ff6b6b;min-height:0}
 #mapBand{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;align-items:start}
 #mapBand .mside{display:flex;flex-direction:column;gap:10px}
@@ -239,7 +240,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
       <div class="cgm num" id="cgm"></div>
     </div>
   </div>
-  <div class="mside"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="ctl"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form><div class="csec ccorr"><div class="wk">CORRECTIONS</div><div class="cbar"><input id="camr" type="range" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><input id="camv" class="num" type="number" inputmode="numeric" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><span class="camu">m</span></div><div class="ccomp" id="ccomp"><button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button><button type="button" data-d="270">W</button><button id="clr" type="button" class="cmid">CLEAR</button><button type="button" data-d="90">E</button><button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button></div><p class="corr num" id="corr">No correction</p></div></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div></div>
+  <div class="mside"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="ctl"><div class="csec vsec"><div class="wk">VOICE</div><select id="vsel" aria-label="Voice input"><option value="off">Off</option><option value="on">Listen</option><option value="say">Listen + read answer</option></select><div class="vmsg" id="vh">Say “target 75450 25211”, “mortar …”, “50 north east”, “clear”, “wind 3 5 south west”.</div></div><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form><div class="csec ccorr"><div class="wk">CORRECTIONS</div><div class="cbar"><input id="camr" type="range" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><input id="camv" class="num" type="number" inputmode="numeric" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><span class="camu">m</span></div><div class="ccomp" id="ccomp"><button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button><button type="button" data-d="270">W</button><button id="clr" type="button" class="cmid">CLEAR</button><button type="button" data-d="90">E</button><button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button></div><p class="corr num" id="corr">No correction</p></div></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div></div>
 </section>
 
 <section class="band">
@@ -756,6 +757,48 @@ $("gform").addEventListener("submit",e=>{e.preventDefault();gridSubmit();});
 $("gform").querySelector('button[data-w="t"]').addEventListener("click",e=>{e.preventDefault();gridSubmit("t");});
 $("gmort").addEventListener("click",()=>gridSubmit("m"));
 $("gin").addEventListener("input",()=>{$("gerr").textContent="";});
+
+/* ---- voice input ---- */
+(function(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,sel=$("vsel"),vh=$("vh"),HELP=vh.textContent;
+if(!SR){sel.disabled=true;vh.textContent="Voice needs Chrome or Edge.";return;}
+let rec=null,mode="off";
+const DIG={zero:0,oh:0,o:0,one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,fore:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,niner:9};
+const TENS={ten:10,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const DIRS=[["north east",45],["northeast",45],["north west",315],["northwest",315],["south east",135],["southeast",135],["south west",225],["southwest",225],["north",0],["south",180],["east",90],["west",270]];
+const WD=[["north north east",22.5],["east north east",67.5],["east south east",112.5],["south south east",157.5],["south south west",202.5],["west south west",247.5],["west north west",292.5],["north north west",337.5]].concat(DIRS);
+const msg=(t,c)=>{vh.textContent=t;vh.className="vmsg"+(c?" "+c:"");};
+function findDir(t,list){for(const[w,a]of list)if(new RegExp("\\b"+w+"\\b").test(t))return a;return null;}
+function digits(t){return t.replace(/[,.\-]/g," ").split(/\s+/).map(w=>w in DIG?String(DIG[w]):w).join(" ").replace(/\D/g,"");}
+function num(t){const m=t.match(/\d+/);if(m)return+m[0];let n=0,f=false;for(const w of t.split(/\s+/)){if(w in TENS){n+=TENS[w];f=true}else if(w in DIG&&w.length>2){n+=DIG[w];f=true}else if(w==="hundred"){n=(n||1)*100;f=true}}return f?n:null;}
+function speak(){if(mode!=="say"||!window.speechSynthesis)return;setTimeout(()=>{const p=MP();if(!p||!p.m||!p.t||$("oW").style.display==="block")return;
+  const m=$("oM").firstChild?$("oM").firstChild.textContent:"",u=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
+  const say=`Charge ${$("oC").firstChild.textContent}. ${u==="MIL"?"Elevation":"Sight"} ${m}. Bearing ${String(W_aim()).replace(/\.0$/,"").split("").join(" ").replace(" . "," point ")}.`;
+  speechSynthesis.cancel();const ut=new SpeechSynthesisUtterance(say);ut.rate=1.15;speechSynthesis.speak(ut);},150);}
+function handle(raw){
+  const t=" "+raw.toLowerCase().replace(/[-–]/g," ")+" ";
+  if(/\b(clear|reset|cancel)\b/.test(t)){$("clr").click();msg("✓ cleared corrections","on");speak();return;}
+  if(/\bno wind\b/.test(t)){$("ws").value="";$("ws").dispatchEvent(new Event("change"));msg("✓ no wind","on");speak();return;}
+  if(/\bwind\b/.test(t)){const d=digits(t.replace(/\bto\b|\btoo\b/g," "));const sp=d.includes("1")&&d.includes("3")&&!d.includes("5")?"1-3":d.includes("5")&&d.includes("7")?"5-7":d.includes("3")||d.includes("5")?"3-5":null;
+    const a=findDir(t,WD);if(sp){$("ws").value=sp;$("ws").dispatchEvent(new Event("change"));}
+    if(a!=null){$("wdir").value=String(a);$("wdir").dispatchEvent(new Event("change"));}
+    msg(`✓ wind ${sp||"?"} m/s from ${a!=null?$("wdir").selectedOptions[0].text:"?"}`,sp||a!=null?"on":"bad");speak();return;}
+  const isM=/\b(mortar|me|my position|gun)\b/.test(t),isT=/\b(target|enemy|hit)\b/.test(t);
+  const d=digits(t);
+  if(!isM&&findDir(t,DIRS)!=null&&d.length<6){const a=findDir(t,DIRS),n=num(t)??CAMT;setCamt(n);
+    const b=[...$("ccomp").querySelectorAll("button[data-d]")].find(x=>+x.dataset.d===a);if(b)b.click();msg(`✓ moved ${n} m ${b?b.textContent:""}`,"on");speak();return;}
+  if([6,8,10].includes(d.length)){$("gin").value=d.length===10?d.slice(0,5)+" "+d.slice(5):d;if(gridSubmit(isM?"m":"t")){msg(`✓ ${isM?"mortar":"target"} ${$("gin").value}`,"on");if(!isM)speak();}else msg("✗ "+$("gerr").textContent,"bad");return;}
+  msg(`✗ heard “${raw.trim()}” — didn't catch it`,"bad");
+}
+function start(){if(rec)return;rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)handle(r[0].transcript);else msg("… "+r[0].transcript,"on");}};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){msg("✗ Microphone blocked — allow it in the address bar","bad");sel.value="off";mode="off";}};
+  rec.onend=()=>{rec=null;if(mode!=="off")setTimeout(start,250);};
+  try{rec.start();msg("Listening… "+HELP,"on");}catch(_){rec=null;}}
+function stop(){mode="off";if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catch(_){}}msg(HELP);}
+sel.addEventListener("change",()=>{const v=sel.value;try{localStorage.setItem("vmode",v)}catch(_){}if(v==="off")stop();else{mode=v;start();}});
+try{const v=localStorage.getItem("vmode");if(v&&v!=="off"){sel.value=v;mode=v;start();}}catch(_){}
+})();
 render=function(){loadMap();_render();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
 syncWq();mapNote();render();
