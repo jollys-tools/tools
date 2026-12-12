@@ -221,6 +221,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 .topbar .mstrip .sk,.topbar .mstrip .sw{font-size:20px}
 @media(max-width:1100px){.topbar{grid-template-columns:1fr 1fr}.topbar .mstrip{grid-column:1/-1}}
 @media(max-width:640px){.topbar{grid-template-columns:1fr}.topbar .mstrip span:nth-child(-n+2) b{font-size:48px}}
+.mvask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999}.mvask[hidden]{display:none}.mvbox{background:#151515;border:1px solid #3a3a3a;border-radius:14px;padding:18px 20px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.6)}.mvt{font:700 22px Barlow,sans-serif;color:#fff}.mvs{color:#aaa;font-size:14px;margin:6px 0 14px}.mvb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mvb .yes{background:#ffd23f;color:#000;border-color:#ffd23f}
 </style>
 
 </head>
@@ -701,7 +702,7 @@ const up=e=>{if(!MV.ptr.has(e.pointerId))return;if(e.pointerType==="mouse"&&e.bu
   const dt=performance.now()-MV.t0;
   if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(dt<2000)placeMortarAt(e.offsetX*d,e.offsetY*d);}
   MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=null;};
-function placeMortarAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();p.m=[u,v];MV.placing=false;MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
+function placeMortarAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();if(p.m&&!placeMortarAt.ok){askMove(()=>{placeMortarAt.ok=true;try{placeMortarAt(px,py)}finally{placeMortarAt.ok=false}});return;}p.m=[u,v];MV.placing=false;MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 mc.addEventListener("contextmenu",e=>{e.preventDefault();const d=window.devicePixelRatio||1;placeMortarAt(e.offsetX*d,e.offsetY*d);MV.ptr.clear();});
 mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{MV.ptr.delete(e.pointerId);MV.pinch=null;});
 function zoomAt(cx,cy,f){if(!MV.img)return;const W=MV.W,min=Math.min(mc.width,mc.height)/W*.9,max=1.6*MAPGEO[S.map].n0*1024/MV.W;
@@ -813,10 +814,15 @@ function stop(){mode="off";if(rec){const r=rec;rec=null;r.onend=null;try{r.stop(
 sel.addEventListener("change",()=>{const v=sel.value;try{localStorage.setItem("vmode",v)}catch(_){}if(v==="off")stop();else{mode=v;start();}});
 try{const v=localStorage.getItem("vmode");if(v&&v!=="off"){sel.value=v;mode=v;start();}}catch(_){}
 })();
+
+/* ---- confirm before moving the mortar ---- */
+function askMove(yes){const d=$("mvAsk");d.hidden=false;const done=ok=>{d.hidden=true;document.removeEventListener("keydown",key,true);if(ok)yes();};
+  const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(false);}else if(e.key==="Enter"){e.preventDefault();e.stopPropagation();done(true);}};
+  document.addEventListener("keydown",key,true);$("mvYes").onclick=()=>done(true);$("mvNo").onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false);};setTimeout(()=>$("mvNo").focus(),0);}
 render=function(){loadMap();_render();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
 syncWq();mapNote();render();
 
 </script>
-</body>
+<div id="mvAsk" class="mvask" hidden role="dialog" aria-modal="true" aria-labelledby="mvAskT"><div class="mvbox"><div id="mvAskT" class="mvt">Move the mortar?</div><div class="mvs">This will move your mortar to the spot you clicked.</div><div class="mvb"><button id="mvNo" type="button">No</button><button id="mvYes" type="button" class="yes">Yes, move it</button></div></div></div></body>
 </html>
