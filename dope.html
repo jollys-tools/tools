@@ -101,6 +101,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 .appsw{background-color:#151515;border-color:#2b2b2b}
 .appsw option{background:#151515}
 .wrow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}.wrow2 select{width:100%;min-height:44px;font:600 18px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.smap{padding:12px}.smh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.smh h2{margin:0}#smap{display:block;width:100%;height:min(78vh,860px);min-height:420px;border:0;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
@@ -129,6 +130,10 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 </div>
 </section>
 
+<section class="band" id="smapBand" style="padding-top:0">
+  <div class="panel smap"><div class="smh"><h2>Map</h2><span class="note" id="smapInfo">Tap where you are, then tap the target. Range, bearing and both elevations fill in by themselves.</span></div>
+  <iframe id="smap" title="Map: tap your position and the target" loading="lazy"></iframe></div>
+</section>
 <section class="band" style="padding-top:0">
 <div class="panel shot">
   <h2>This shot <span class="small" style="font-weight:400">· read off the B-TAK and watch</span></h2>
@@ -430,6 +435,21 @@ $("map").innerHTML=MAPS.map(m=>`<option value="${m.id}">${m.name}</option>`).joi
 $("map").addEventListener("change",e=>{S.map=e.target.value;const M=MAPS.find(m=>m.id===S.map);if(M&&M.temp!==undefined)Object.assign(S,{temp:M.temp,alt:M.alt,hum:M.hum,lat:M.lat});syncInputs();render();});
 $("tb").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;setR(+tr.dataset.r);$("range").focus();});
 drawProfiles();syncInputs();render();
+
+// ---- map: same maps as the mortar calculator, embedded ----
+const SMAP=$("smap");let smapReady=false;
+function smapSync(){const on=["tsavo","kambori","highlands","training"].includes(S.map);$("smapBand").style.display=on?"":"none";
+  if(on&&!SMAP.getAttribute("src"))SMAP.setAttribute("src","index.html?embed=sniper");
+  if(on&&smapReady)try{SMAP.contentWindow.postMessage({type:"bellumSetMap",map:S.map},"*");}catch(_){}}
+SMAP.addEventListener("load",()=>{smapReady=true;smapSync();try{SMAP.contentWindow.postMessage({type:"bellumMapPing"},"*");}catch(_){}});
+window.addEventListener("message",e=>{if(e.source!==SMAP.contentWindow)return;const d=e.data||{};if(d.type!=="bellumMap"||d.map!==S.map)return;
+  if(!d.has){$("smapInfo").textContent=d.me?"Now tap the target.":"Tap where you are, then tap the target. Range, bearing and both elevations fill in by themselves.";return;}
+  S.range=Math.max(50,Math.min(1800,Math.round(d.R)));S.brg=Math.round(d.B*10)/10;S.myel=d.myel;S.tel=d.tel;
+  $("range").value=S.range;$("slider").value=S.range;$("brg").value=S.brg;$("myel").value=S.myel;$("tel").value=S.tel;
+  $("smapInfo").textContent=`You ${d.me} · Target ${d.tg} · ${Math.round(d.R)} m at ${S.brg.toFixed(1)}° · height ${d.tel-d.myel>=0?"+":""}${d.tel-d.myel} m`+(d.R>1800?" (beyond 1800 m)":"");
+  syncInputs();render();});
+$("map").addEventListener("change",smapSync);
+smapSync();
 }
 </script>
 </body>
