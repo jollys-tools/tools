@@ -102,66 +102,63 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 .appsw option{background:#151515}
 .wrow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}.wrow2 select{width:100%;min-height:44px;font:600 18px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
 .smap{padding:12px}.smh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.smh h2{margin:0}#smap{display:block;width:100%;height:min(78vh,860px);min-height:420px;border:0;border-radius:12px;background:#000}
+
+.dhdr{position:relative}.mapsel2{position:absolute;right:16px;top:18px}.mapsel2 select{min-height:42px;font:600 17px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;max-width:260px}
+.dtop{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:stretch}
+.dtop .lcd{margin:0}.dwind{padding:12px;display:flex;flex-direction:column;justify-content:center}
+.k2{font:700 11px Barlow,sans-serif;letter-spacing:.08em;color:#9a9a9a;margin-bottom:6px}.k2 span{font-weight:400;letter-spacing:0;text-transform:none}
+.dwind .wrow2{grid-template-columns:1fr}
+.dmain{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:start;padding-top:0}
+.dmain.nomap{grid-template-columns:1fr}.dmain.nomap .dside{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.smap{padding:10px}.smh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.smh .k2{margin:0}
+#smap{display:block;width:100%;height:min(76vh,860px);min-height:420px;border:0;border-radius:10px;background:#000}
+.dside{padding:12px;display:flex;flex-direction:column;gap:10px}.dside .rbox input{font-size:44px}.dside .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dside .steps button{min-height:34px;padding:0}
+.dside .hint{display:none}.dside #range::-webkit-inner-spin-button{display:none}.dside #range{-moz-appearance:textfield}.sfl label{display:block;font:700 11px Barlow,sans-serif;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase;margin-bottom:3px}.sfl input{width:100%;min-height:40px;font:600 20px Barlow,sans-serif}
+.sfl2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:900px){.dtop,.dmain{grid-template-columns:1fr}.mapsel2{position:static;display:block;margin-bottom:8px}}
 </style>
 </head>
 <body>
-<header class="band">
+<header class="band dhdr"><label class="mapsel2"><select id="map" aria-label="Map"></select></label>
 <h1 class="apph"><select class="appsw" aria-label="Switch calculator" onchange="location.href=this.value"><option value="index.html">Mortar Calculator</option><option value="dope.html" selected>Dope Calculator</option></select></h1>
 <p class="sub" id="sub">Type a range, read your clicks.</p>
 <div class="profs" id="profs"></div>
 </header>
 
 <main>
-<section class="band">
-<div class="dev">
-  <div class="rng">
-    <label for="range">Range to target (B-TAK DIST)</label>
-    <div class="rbox"><input id="range" type="number" inputmode="numeric" min="50" max="1800" step="1" value="600" autofocus><span class="unit">m</span></div>
-    <div class="steps"><button data-step="-50">−50</button><button data-step="-10">−10</button><button data-step="10">+10</button><button data-step="50">+50</button></div>
-    <input id="slider" type="range" min="50" max="1800" step="5" value="600" aria-label="Range slider">
-    <p class="hint">↑/↓ = ±10 m, Shift = ±50 m. Click a table row to jump to it.</p>
-  </div>
+<section class="band dtop">
   <div class="lcd" aria-live="polite">
     <div class="cell"><div class="k">ELEVATION</div><div class="big" id="oE">—</div><div class="mil" id="oEm"></div></div>
     <div class="cell"><div class="k" id="wK">WIND</div><div class="big" id="oW">—</div><div class="mil" id="oWm"></div></div><div class="gband" id="oG"></div>
     <div class="foot"><span>Hold <b id="oH">—</b></span><span>Shot-to-shot spread <b id="oS">—</b></span><span>Flight time <b id="oT">—</b></span><span>Lead per 1 m/s target <b id="oL">—</b></span></div>
     <div class="warn" id="oWarn"></div>
   </div>
-</div>
+  <div class="panel dwind"><div class="k2">WIND <span>· from the B-TAK</span></div>
+    <div class="wrow2"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select></div>
+    <button id="noWind" type="button" hidden>No wind</button><div id="wq" hidden></div>
+    <p class="small" id="relNote" style="margin:6px 0 0"></p></div>
 </section>
-
-<section class="band" id="smapBand" style="padding-top:0">
-  <div class="panel smap"><div class="smh"><h2>Map</h2><span class="note" id="smapInfo">Tap where you are, then tap the target. Range, bearing and both elevations fill in by themselves.</span></div>
-  <iframe id="smap" title="Map: tap your position and the target" loading="lazy"></iframe></div>
+<section class="band dmain" id="dmain">
+  <div class="panel smap" id="smapBand"><div class="smh"><span class="k2">MAP</span><span class="note" id="smapInfo">Right-click (or hold) where you are, then tap the target. Range, bearing and both elevations fill in by themselves.</span></div>
+    <iframe id="smap" title="Map: tap your position and the target" loading="lazy"></iframe></div>
+  <aside class="panel dside">
+    <div class="rng">
+    <label for="range" class="k2" style="display:block">RANGE <span>· B-TAK DIST</span></label>
+    <div class="rbox"><input id="range" type="number" inputmode="numeric" min="50" max="1800" step="1" value="600" autofocus><span class="unit">m</span></div>
+    <div class="steps"><button data-step="-50">−50</button><button data-step="-10">−10</button><button data-step="10">+10</button><button data-step="50">+50</button></div>
+    <input id="slider" type="range" min="50" max="1800" step="5" value="600" aria-label="Range slider">
+    <p class="hint">↑/↓ = ±10 m, Shift = ±50 m. Click a table row to jump to it.</p>
+    </div>
+    <div class="sfl"><label for="brg">Bearing</label><input id="brg" type="number" inputmode="decimal" min="0" max="360" step="1" placeholder="e.g. 270"></div>
+    <div class="sfl2"><div class="sfl"><label for="tel">Target ELEV</label><input id="tel" type="number" inputmode="decimal" step="1" placeholder="target"></div><div class="sfl"><label for="myel">Your ELEV</label><input id="myel" type="number" inputmode="decimal" step="1" placeholder="you"></div></div>
+    <p id="hNote" class="small" style="margin:2px 0 0">Fill both heights to correct for uphill/downhill.</p>
+  </aside>
 </section>
-<section class="band" style="padding-top:0">
-<div class="panel shot">
-  <h2>This shot <span class="small" style="font-weight:400">· read off the B-TAK and watch</span></h2>
-  <div class="shotgrid">
-    <div class="fld"><label for="ws">Wind</label>
-      <div class="wrow2"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select></div>
-      <button id="noWind" type="button" hidden>No wind</button><div id="wq" hidden></div>
-      <div class="note">Speed and the direction it blows <b>from</b>, as the B-TAK shows it.</div></div>
-    <div class="fld"><label for="brg">Bearing (B-TAK cursor)</label><input id="brg" type="number" inputmode="decimal" min="0" max="360" step="1" placeholder="e.g. 270" style="font-size:20px;font-weight:600">
-      <div class="note">The cursor grid's BEARING, or your watch while facing the target.</div></div>
-  </div>
-  <div class="shotgrid" style="margin-top:12px">
-    <div class="fld"><label for="tel">Target ELEV (m)</label><input id="tel" type="number" inputmode="decimal" step="1" placeholder="cursor on target" style="font-size:20px;font-weight:600"></div>
-    <div class="fld"><label for="myel">Your ELEV (m)</label><input id="myel" type="number" inputmode="decimal" step="1" placeholder="cursor on you (Space)" style="font-size:20px;font-weight:600"><div class="note">Only changes when you move position.</div></div>
-    <div class="fld"><label>Height difference</label><p id="hNote" class="small" style="margin:10px 0 0">Fill both heights to correct for uphill/downhill.</p></div>
-  </div>
-  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px">
-    <p class="small" id="relNote" style="margin:0"></p>
-  </div>
-</div>
-</section>
-
 <section class="band" style="padding-top:0">
 <div class="two">
 <div class="panel">
   <h2>Conditions</h2>
-  <div class="fld" style="margin-bottom:14px"><label for="map">Map</label>
-    <select id="map"></select>
+  <div class="fld" style="margin-bottom:14px">
     <div class="note" id="mapNote"></div>
   </div>
   <div id="condBox" class="small" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin-top:4px"></div>
@@ -438,7 +435,7 @@ drawProfiles();syncInputs();render();
 
 // ---- map: same maps as the mortar calculator, embedded ----
 const SMAP=$("smap");let smapReady=false;
-function smapSync(){const on=["tsavo","kambori","highlands","training"].includes(S.map);$("smapBand").style.display=on?"":"none";
+function smapSync(){const on=["tsavo","kambori","highlands","training"].includes(S.map);$("smapBand").style.display=on?"":"none";$("dmain").classList.toggle("nomap",!on);
   if(on&&!SMAP.getAttribute("src"))SMAP.setAttribute("src","index.html?embed=sniper");
   if(on&&smapReady)try{SMAP.contentWindow.postMessage({type:"bellumSetMap",map:S.map},"*");}catch(_){}}
 SMAP.addEventListener("load",()=>{smapReady=true;smapSync();try{SMAP.contentWindow.postMessage({type:"bellumMapPing"},"*");}catch(_){}});
