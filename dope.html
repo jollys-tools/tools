@@ -135,6 +135,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 @media(max-width:900px){.dtop .lcd{grid-template-columns:1fr 1fr}.dtop .lcd .gband{grid-row:auto;grid-column:1/-1}}
 .dhdr .apph .appsw{font-size:28px!important;padding-top:2px!important;padding-bottom:2px!important}.dhdr .sub,.dhdr .profs .grp{display:none}.dhdr .profs{margin-top:8px}.dhdr .profs button{min-height:36px;padding:0 12px;font-size:15px}
 #smap{height:max(360px,calc(100vh - 335px))!important}
+.sfl2[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -169,7 +170,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
     <p class="hint">↑/↓ = ±10 m, Shift = ±50 m. Click a table row to jump to it.</p>
     </div>
     <div class="sfl"><label for="brg">Bearing</label><input id="brg" type="number" inputmode="decimal" min="0" max="360" step="1" placeholder="e.g. 270"></div>
-    <div class="sfl2"><div class="sfl"><label for="tel">Target ELEV</label><input id="tel" type="number" inputmode="decimal" step="1" placeholder="target"></div><div class="sfl"><label for="myel">Your ELEV</label><input id="myel" type="number" inputmode="decimal" step="1" placeholder="you"></div></div>
+    <div class="sfl2" hidden><div class="sfl"><label for="tel">Target ELEV</label><input id="tel" type="number" inputmode="decimal" step="1" placeholder="target"></div><div class="sfl"><label for="myel">Your ELEV</label><input id="myel" type="number" inputmode="decimal" step="1" placeholder="you"></div></div>
     <p id="hNote" class="small" style="margin:2px 0 0">Fill both heights to correct for uphill/downhill.</p>
   </aside>
 </section>
