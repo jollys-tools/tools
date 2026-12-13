@@ -224,6 +224,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 .mvask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999}.mvask[hidden]{display:none}.mvbox{background:#151515;border:1px solid #3a3a3a;border-radius:14px;padding:18px 20px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.6)}.mvt{font:700 22px Barlow,sans-serif;color:#fff}.mvs{color:#aaa;font-size:14px;margin:6px 0 14px}.mvb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mvb .yes{background:#ffd23f;color:#000;border-color:#ffd23f}
 html.embed body{padding:0!important;margin:0;background:#000}html.embed body>*:not(#mapBand):not(#mvAsk){display:none!important}html.embed #mapBand{grid-template-columns:1fr!important;padding:0!important;margin:0!important;max-width:none!important;border:0!important}html.embed #mapBand .mside,html.embed #mapBand .mstrip,html.embed #mapBand .tbw{display:none!important}html.embed .topbar{grid-template-columns:1fr!important}html.embed #mc{height:calc(100vh - 160px)!important;min-height:300px}
 html.embed .topbar .gform{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px 8px!important;height:auto!important}html.embed .gform label,html.embed .gform .ghint{display:none!important}html.embed .gform #gin{flex:1 1 160px;min-height:34px!important;font-size:17px!important}html.embed .gform .gbt{display:flex;gap:6px}html.embed .gform .gbt button{min-height:34px!important;padding:0 16px!important}html.embed .gform .gerr:empty{display:none}html.embed #mc{height:calc(100vh - 62px)!important}html.embed #mapBand{gap:6px!important}
+.fzsec{border-top:1px solid #2b2b2b}.fzsec[hidden]{display:none}.fzsec select{width:100%;min-height:34px;font-size:15px}.fzh{font-weight:400;letter-spacing:0;color:#777}.fzd{font-size:11px;line-height:1.3;color:#9a9a9a;margin-top:4px}
 </style>
 
 </head>
@@ -237,7 +238,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
   <p class="eff num" id="eff"></p>
 </header>
 
-<section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
+<section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><div class="csec fzsec" id="fzsec"><div class="wk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Tap your mortar, then tap the target."></canvas>
     <div class="mhint" id="mhint"></div>
@@ -615,6 +616,10 @@ function draw(){
         const el=(a,b)=>{mx.beginPath();mx.ellipse(ax,ay,Math.max(b*mpp,2*d),Math.max(a*mpp,2*d),rot,0,7);};
         if(DISP.heat==null){mx.setLineDash([4*d,4*d]);mx.strokeStyle="rgba(255,210,63,.75)";mx.lineWidth=1.5*d;el(DISP.ah,DISP.bh);mx.stroke();mx.setLineDash([]);}
         mx.fillStyle="rgba(255,210,63,.22)";mx.strokeStyle="#ffd23f";mx.lineWidth=2*d;el(DISP.a,DISP.b);mx.fill();mx.stroke();}}
+      if(!EMBED&&M_().id==="m224"){const f=FZ(),g1=geometry(),ax=tx+(g1?(S.ce||0):0)*mpp,ay=ty-(g1?(S.cn||0):0)*mpp;
+        mx.setLineDash([6*d,5*d]);mx.strokeStyle="rgba(255,120,60,.9)";mx.lineWidth=1.5*d;mx.beginPath();mx.arc(ax,ay,Math.max(f.frag*mpp,3*d),0,7);mx.stroke();mx.setLineDash([]);
+        mx.fillStyle="rgba(255,60,30,.28)";mx.strokeStyle="rgba(255,60,30,.95)";mx.lineWidth=1.5*d;mx.beginPath();mx.arc(ax,ay,Math.max(3*mpp,2*d),0,7);mx.fill();mx.stroke();
+        if(f.frag*mpp>40*d){mx.font=`600 ${11*d}px Barlow,sans-serif`;mx.textAlign="center";mx.fillStyle="rgba(0,0,0,.6)";const t=`${f.n} frag ~${f.frag} m`,tw=mx.measureText(t).width+8*d;mx.fillRect(ax-tw/2,ay+f.frag*mpp-15*d,tw,14*d);mx.fillStyle="#ffb08a";mx.fillText(t,ax,ay+f.frag*mpp-4*d);}}
       if(Math.abs(S.cn||0)>=.5||Math.abs(S.ce||0)>=.5){const cx=tx+(S.ce||0)*mpp,cy=ty-(S.cn||0)*mpp;
         mx.strokeStyle="#ffd23f";mx.lineWidth=2*d;mx.setLineDash([5*d,4*d]);mx.beginPath();mx.moveTo(tx,ty);mx.lineTo(cx,cy);mx.stroke();mx.setLineDash([]);
         mx.beginPath();mx.arc(cx,cy,7*d,0,7);mx.stroke();mx.beginPath();mx.moveTo(cx-11*d,cy);mx.lineTo(cx+11*d,cy);mx.moveTo(cx,cy-11*d);mx.lineTo(cx,cy+11*d);mx.stroke();}
@@ -834,7 +839,21 @@ if(EMBED){
   document.querySelectorAll(".gform").forEach(f=>f.innerHTML.includes("move the mortar")&&(f.querySelectorAll("*").forEach(n=>{for(const c of n.childNodes)if(c.nodeType===3)c.nodeValue=c.nodeValue.replace("move the mortar","move yourself");})));
   setTimeout(postSniper,400);
 }
-render=function(){loadMap();_render();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
+
+/* ---- M224 fuses (DA_M720A1_Fuse_*) and burst rings ---- */
+// From the game files: fuse descriptions (DA_M720A1_Fuse_*), blast core of BP_Mortar_M720A1
+// (InnerRadius 150 cm full damage, DamageFalloff 150 cm to nothing). The fragment reach is not in the data
+// files (it is computed by the game's fragment model), so those radii are estimates.
+const FUZES={
+  prx:{n:"PRX",h:2.13,frag:20,d:"Bursts 7 ft (2.1 m) above the ground. Fragments rain down, so troops in the open, in ditches or lying down are hit. Best all-round."},
+  nsb:{n:"NSB",h:0.91,frag:17,d:"Bursts 3 ft (0.9 m) up and throws fragments level across open ground. Good on flat, open terrain."},
+  imp:{n:"IMP",h:0,frag:12,d:"Bursts where it hits. The ground soaks up the lower half of the fragments, so the area is smaller."},
+  dly:{n:"DLY",h:0,frag:6,d:"Tries to punch through a roof or wall and bursts inside; on the ground if it can't. Use on buildings."}};
+const FZ=()=>FUZES[S.fz]||FUZES.prx;
+function fuzeUI(){const on=M_().id==="m224";$("fzsec").hidden=!on;$("fz").value=S.fz&&FUZES[S.fz]?S.fz:"prx";
+  const f=FZ();$("fzd").textContent=(f.n==="DLY"?"Bursts inside buildings":f.h?`Bursts ${f.h.toFixed(1)} m up`:"Bursts on impact")+` · kill 3 m · frag ≈ ${f.frag} m`;$("fzd").title=f.d+" Kill zone 3 m is from the game file; the fragment reach is an estimate.";$("fz").title=f.d;}
+$("fz").addEventListener("change",e=>{S.fz=e.target.value;save();fuzeUI();redraw();});
+render=function(){loadMap();_render();fuzeUI();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
 syncWq();mapNote();render();
 
