@@ -316,9 +316,9 @@ const MORTS=[
   {id:"2b25",name:"2B25 Gall",team:"SATYR · 82 mm",ch:[122],bc:.377,lo:46,hi:80,trav:4,
    note:"2B25 Gall (SATYR): one charge, 122 m/s (3VO35 HE). It can't reach closer than about 420 m. The tube only swings ±4° on its base, so set it down facing the target."}];
 const MAPS=[
-  {id:"tsavo",name:"Tsavo",temp:29,alt:530,hum:55},
-  {id:"kambori",name:"Kambori",temp:33,alt:330,hum:35},
-  {id:"highlands",name:"Highlands",temp:25,alt:900,hum:65},
+  {id:"tsavo",name:"Tsavo",temp:29,alt:530,hum:55,lat:-3.4},
+  {id:"kambori",name:"Kambori",temp:33,alt:330,hum:35,lat:11.7},
+  {id:"highlands",name:"Highlands",temp:25,alt:900,hum:65,lat:-15.5},
   {id:"training",name:"Training Area",temp:15,alt:0,hum:0},
   {id:"std",name:"Sight table standard (15 °C, sea level)",temp:15,alt:0,hum:0}];
 
@@ -326,12 +326,17 @@ const D2R=Math.PI/180,MIL=6400/360,G=9.80665;
 const STD=atm(15,0,0); // sights are printed for standard air
 // One shell flight. x downrange, y up, z right. Wind (wa tail +, wc to the right +) acts through drag.
 // Returns where it comes down through height dh.
+// Earth rotation (PBWorldSettings BallisticsAtmosphere: bEarthRotation, LatitudeDegrees). OM is set
+// only while solving a real shot on a known bearing: [x downrange, y up, z right] in rad/s.
+let OM=null;
+function earthOmega(lat,A){if(lat==null)return null;const w=7.2921e-5,ph=lat*D2R,a=A*D2R;return[w*Math.cos(ph)*Math.cos(a),w*Math.sin(ph),-w*Math.cos(ph)*Math.sin(a)];}
 function sim(v0,bc,th,air,wa,wc,dh){
-  const[rho,c]=air,k=rho*Math.PI/(8*bc*703.07),dt=0.004;
+  const[rho,c]=air,k=rho*Math.PI/(8*bc*703.07),dt=0.004,O=OM;
   let x=0,y=0,z=0,t=0,vx=v0*Math.cos(th*D2R),vy=v0*Math.sin(th*D2R),vz=0;
   while(t<90){
     const ax=vx-wa,az=vz-wc,v=Math.hypot(ax,vy,az),a=k*cd(v/c)*v;
-    vx-=a*ax*dt;vy-=(a*vy+G)*dt;vz-=a*az*dt;
+    let cx=0,cy=0,cz=0;if(O){cx=O[1]*vz-O[2]*vy;cy=O[2]*vx-O[0]*vz;cz=O[0]*vy-O[1]*vx;}
+    vx-=(a*ax+2*cx)*dt;vy-=(a*vy+G+2*cy)*dt;vz-=(a*az+2*cz)*dt;
     const py=y,px=x,pz=z;x+=vx*dt;y+=vy*dt;z+=vz*dt;t+=dt;
     if(vy<0&&y<=dh){const f=(py-dh)/(py-y);return{x:px+f*(x-px),z:pz+f*(z-pz),t:t-dt+f*dt};}
     if(vy<0&&y<dh)return null;
@@ -345,9 +350,10 @@ function solveCharge(M,ci,R,dh,B,wind,air){
   for(let it=0;it<4;it++){
     const A=B+delta,bw=(wind.from+180)*D2R,wN=wind.s*Math.cos(bw),wE=wind.s*Math.sin(bw);
     const wa=wN*Math.cos(A*D2R)+wE*Math.sin(A*D2R),wc=-wN*Math.sin(A*D2R)+wE*Math.cos(A*D2R);
+    OM=earthOmega(MAP_().lat,A);
     const fLo=dist(v0,M.bc,M.lo,air,wa,wc,dh),fHi=dist(v0,M.bc,M.hi,air,wa,wc,dh);
-    if(R>fLo.d)return{err:"far",max:fLo.d};
-    if(R<fHi.d)return{err:"close",min:fHi.d};
+    if(R>fLo.d){OM=null;return{err:"far",max:fLo.d};}
+    if(R<fHi.d){OM=null;return{err:"close",min:fHi.d};}
     let lo=M.lo,hi=M.hi,r=null;
     for(let i=0;i<26;i++){const m=(lo+hi)/2;r=dist(v0,M.bc,m,air,wa,wc,dh);if(r.d>R)lo=m;else hi=m;}
     const th=(lo+hi)/2;r=dist(v0,M.bc,th,air,wa,wc,dh);
@@ -355,6 +361,7 @@ function solveCharge(M,ci,R,dh,B,wind,air){
     res={th,t:r.t,drift:0};
     if(Math.abs(phi)<0.01)break;
   }
+  OM=null;
   // sensitivity: metres per mil near this elevation
   const a=dist(v0,M.bc,res.th,air,0,0,dh).d,b=dist(v0,M.bc,Math.min(M.hi,res.th+1/MIL),air,0,0,dh).d;
   res.mpm=Math.abs(a-b);res.delta=delta;res.mil=Math.round(res.th*MIL);res.aim=((B+delta)%360+360)%360;

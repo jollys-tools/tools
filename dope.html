@@ -248,7 +248,7 @@ function fly3(P,C,ranges,mvOverride){
   const[rho,c]=atm(C.temp,C.alt,C.hum),k=rho*Math.PI/(8*P.bc*703.07),th=C.ang*Math.PI/180,g=9.80665,gx=g*Math.sin(th),gy=g*Math.cos(th);
   const ca=C.clock*Math.PI/6,wx=-C.ws*Math.cos(ca),wz=-C.ws*Math.sin(ca);
   let Ox=0,Oy=0,Oz=0;
-  if(C.hdg!==null&&isFinite(C.hdg)){const w=7.2921e-5,ph=C.lat*Math.PI/180,A=C.hdg*Math.PI/180;Ox=w*Math.cos(ph)*Math.cos(A);Oy=w*Math.sin(ph);Oz=-w*Math.cos(ph)*Math.sin(A);}
+  if(C.hdg!==null&&isFinite(C.hdg)&&C.lat!=null){const w=7.2921e-5,ph=C.lat*Math.PI/180,A=C.hdg*Math.PI/180;Ox=w*Math.cos(ph)*Math.cos(A);Oy=w*Math.sin(ph);Oz=-w*Math.cos(ph)*Math.sin(A);}
   const dt=0.0005;let x=0,y=0,z=0,t=0,vx=mv,vy=0,vz=0,i=0;const out=[];
   while(i<ranges.length&&t<8){
     const rx=vx-wx,ry=vy,rz=vz-wz,vr=Math.hypot(rx,ry,rz),a=k*cd(vr/c)*vr;
@@ -278,20 +278,20 @@ const BUL={
 // minus (Sight socket pitch + DT_ScopeZeros BoresightRotation pitch); ZeroRangeMeters is where the devs'
 // scope_zero.py put the round on the reticle centre. The sight height is then solved from those two.
 // yawDeg is the DT_ScopeZeros BoresightRotation yaw (the Lee-Enfield's cancels its spin drift at the zero).
-const T5={boreDeg:0.1-(-0.2333),zeroR:509.31335,zeroRef:"t5000-762",yawDeg:0,click:0.1,travel:165,sfp:20,group:"sniper"};
+const T5={moa:0.8,boreDeg:0.1-(-0.2333),zeroR:509.31335,zeroRef:"t5000-762",yawDeg:0,click:0.1,travel:165,sfp:20,group:"sniper"};
 const BUILTIN=[
   {id:"t5000-300wm",name:"T-5000 .300 Win Mag",builtin:true,...T5,mv:869,sd:4,bc:0.31,bullet:BUL.wm300,card:[-4.51,-4.09,-3.40,-2.58,-1.66,-0.64,0.50,1.75,3.15,4.72,6.47,8.44,10.68,13.21,16.06],rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]},
   {id:"t5000-338",name:"T-5000 .338 Lapua",builtin:true,...T5,mv:890,sd:4,bc:0.322,bullet:BUL.lm338,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700]},
   {id:"t5000-762",name:"T-5000 7.62×51",builtin:true,...T5,mv:800,sd:1,bc:0.2,bullet:BUL.m80,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200]},
-  {id:"mrad-300nm",name:"MRAD .300 Norma Mag",builtin:true,boreDeg:0.078-(-0.6+0.5114),zeroR:400.62323,yawDeg:-0.0004,unit:"moa",click:0.25,travel:240,ffp:true,group:"sniper",mv:920,sd:4,bc:0.354,bullet:BUL.nm300,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]}
-  ,{id:"lee-no32",name:"Lee-Enfield · No.32",group:"sniper",builtin:true,boreDeg:-0.05-(-0.2222),zeroR:274.32,yawDeg:-0.0045,unit:"moa",click:1,travel:0,sfp:3.5,mv:744,sd:2,bc:0.24,bullet:BUL.b303,rows:[100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]}
+  {id:"mrad-300nm",name:"MRAD .300 Norma Mag",builtin:true,moa:0.6,boreDeg:0.078-(-0.6+0.5114),zeroR:400.62323,yawDeg:-0.0004,unit:"moa",click:0.25,travel:240,ffp:true,group:"sniper",mv:920,sd:4,bc:0.354,bullet:BUL.nm300,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]}
+  ,{id:"lee-no32",name:"Lee-Enfield · No.32",group:"sniper",builtin:true,moa:3,boreDeg:-0.05-(-0.2222),zeroR:274.32,yawDeg:-0.0045,unit:"moa",click:1,travel:0,sfp:3.5,mv:744,sd:2,bc:0.24,bullet:BUL.b303,rows:[100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]}
 ].map(p=>({...p,rows:p.rows.map(r=>({r}))}));
 const MAPS=[
-  {id:"tsavo",name:"Tsavo",temp:29,alt:530,hum:55,lat:-3.4,base:5,gust:4.5,period:20},
-  {id:"kambori",name:"Kambori",temp:33,alt:330,hum:35,lat:11.7,base:4,gust:3.5},
-  {id:"highlands",name:"Highlands",temp:25,alt:900,hum:65,lat:-15.5,base:3.5,gust:3,period:18},
-  {id:"training",name:"Training Area",temp:15,alt:0,hum:0,lat:0,note:"Training Area uses the game's default air (15 °C, sea level), the same as the printed range cards."},
-  {id:"std",name:"Range card standard (15 °C, sea level)",temp:15,alt:0,hum:0,lat:0}];
+  {id:"tsavo",name:"Tsavo",temp:29,alt:530,hum:55,lat:-3.4,base:5,gust:4.5,period:60},
+  {id:"kambori",name:"Kambori",temp:33,alt:330,hum:35,lat:11.7,base:4,gust:3.5,period:45},
+  {id:"highlands",name:"Highlands",temp:25,alt:900,hum:65,lat:-15.5,base:3.5,gust:3,period:54},
+  {id:"training",name:"Training Area",temp:15,alt:0,hum:0,lat:null,note:"Training Area sets no air or latitude in its files, so the game uses its built-in default. This uses a standard day (15 °C, sea level, no Earth rotation), the same day the devs zeroed the scopes on."},
+  {id:"std",name:"Range card standard (15 °C, sea level)",temp:15,alt:0,hum:0,lat:null}];
 
 // Fit a custom card (muzzle velocity + G7 BC, zero offset solved) so it reproduces the card exactly.
 function fitProfile(P){
@@ -376,8 +376,10 @@ function render(){
   $("relNote").textContent=(rc===null?"Enter the bearing to your target so the wind can be worked out.":"Relative to your shot, that's wind from "+clockName(rc)+".");
   $("oH").textContent=(o.hold>=0?"+":"")+inU(P,o.hold).toFixed(2)+" "+UN(P)+(P.sfp?" (at "+P.sfp+"×)":"");
   $("oT").textContent=o.t.toFixed(2)+" s";$("oL").textContent=inU(P,o.t/R*1000).toFixed(2)+" "+UN(P);
-  if(P.sd){const q=fly3(P,C,[R],muzzle(P,C.temp)+P.sd)[0],dm=Math.abs((q.y-p.y)/R*1000);$("oS").textContent="±"+(dm/cm(P)).toFixed(1)+" clk ("+Math.round(Math.abs(q.y-p.y)*100)+" cm)";}
-  else $("oS").textContent="—";
+  // Speed spread: firearm MuzzleVelocityStandardDeviation. Rifle group: firearm MinutesOfAngle.
+  {const parts=[];if(P.sd){const q=fly3(P,C,[R],muzzle(P,C.temp)+P.sd)[0],dm=Math.abs((q.y-p.y)/R*1000);parts.push("speed ±"+(dm/cm(P)).toFixed(1)+" clk ("+Math.round(Math.abs(q.y-p.y)*100)+" cm)");}
+   if(P.moa)parts.push(P.moa+" MOA rifle ("+Math.round(P.moa*0.2908882*R/10)+" cm group)");
+   $("oS").textContent=parts.length?parts.join(" · "):"—";}
   const maxR=P.rows[P.rows.length-1].r,msgs=[];
   if(P.note)msgs.push(P.note);
   w.style.display=msgs.length?"block":"none";w.textContent=msgs.join(" ");
@@ -430,12 +432,12 @@ $("pSave").addEventListener("click",()=>{
 function syncInputs(){
   $("range").value=S.range;$("slider").value=S.range;
   for(const k of["te","tw"])$(k).value=S[k];
-  {const M0=MAPS.find(m=>m.id===S.map)||MAPS.find(m=>m.id==="std");$("condBox").innerHTML=[["Temperature",M0.temp+" °C"],["Altitude",M0.alt+" m"],["Humidity",M0.hum+" %"],["Latitude",Math.abs(M0.lat)+"° "+(M0.lat<0?"S":"N")]].map(([k,v])=>`<div>${k} <b style="color:var(--ink)">${v}</b></div>`).join("");}
+  {const M0=MAPS.find(m=>m.id===S.map)||MAPS.find(m=>m.id==="std");$("condBox").innerHTML=[["Temperature",M0.temp+" °C"],["Altitude",M0.alt+" m"],["Humidity",M0.hum+" %"],["Earth rotation",M0.lat==null?"off":Math.abs(M0.lat)+"° "+(M0.lat<0?"S":"N")]].map(([k,v])=>`<div>${k} <b style="color:var(--ink)">${v}</b></div>`).join("");}
   {const o=["1-3","3-5","5-7","7-9","9-11"];if(!o.includes(S.wtxt)){const w=parseWind(S.wtxt||"");const m=w.mid;S.wtxt=!m?"":m<3?"1-3":m<5?"3-5":m<7?"5-7":m<9?"7-9":"9-11";const w2=parseWind(S.wtxt);S.ws=w2.mid;S.wlo=w2.lo;S.whi=w2.hi;}$("ws").value=S.wtxt||"";}
   S.wdir=((Math.round((+S.wdir||0)/22.5)*22.5)%360);$("wdir").value=String(S.wdir);$("tel").value=S.tel??"";$("myel").value=S.myel??"";$("brg").value=S.brg===null?"":S.brg;
   for(const b of $("wq").children)b.setAttribute("aria-pressed",+b.dataset.d===S.wdir);
   $("map").value=S.map;const M=MAPS.find(m=>m.id===S.map);
-  $("mapNote").textContent=M&&M.note?M.note:M&&M.base?("This map's wind: about "+M.base+" m/s, gusting up to "+(M.base+M.gust)+" m/s"+(M.period?" over roughly "+M.period+" s":"")+", and the direction swings too. Everyone on the server gets the same wind; read the live value off the B-TAK."):"";
+  $("mapNote").textContent=M&&M.note?M.note:M&&M.base?("Map file wind settings: base "+M.base+" m/s, gust "+M.gust+" m/s, variation period "+M.period+" s. One wind for the whole map; read the live value off the B-TAK."):"";
   for(const b of $("spin").children)b.setAttribute("aria-pressed",+b.dataset.s===S.spin);
   $("noWind").setAttribute("aria-pressed",!S.ws);
 }
