@@ -369,8 +369,6 @@ function render(){
   if(P.sd){const q=fly3(P,C,[R],muzzle(P,C.temp)+P.sd)[0],dm=Math.abs((q.y-p.y)/R*1000);$("oS").textContent="±"+(dm/cm(P)).toFixed(1)+" clk ("+Math.round(Math.abs(q.y-p.y)*100)+" cm)";}
   else $("oS").textContent="—";
   const maxR=P.rows[P.rows.length-1].r,msgs=[];
-  if(R>maxR)msgs.push("Past the printed card ("+maxR+" m): confirm with a test shot.");
-  if(P.travel&&Math.abs(ce)>P.travel)msgs.push("Past the turret stop ("+P.travel+" clicks): dial "+P.travel+" "+(ce>0?"U":"D")+" and hold "+((Math.abs(ce)-P.travel)*P.click).toFixed(1)+" "+UN(P)+" more.");
   if(P.note)msgs.push(P.note);
   if(P.est)msgs.push("Bullet, speed, zero and clicks are from the game files; the scope height is estimated, so long shots may be a click off. Check with a test shot.");
   w.style.display=msgs.length?"block":"none";w.textContent=msgs.join(" ");
