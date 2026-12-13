@@ -136,6 +136,7 @@ button[aria-pressed=true]{background:#f2f2f2;color:#000;border-color:#f2f2f2}
 .dhdr .apph .appsw{font-size:28px!important;padding-top:2px!important;padding-bottom:2px!important}.dhdr .sub,.dhdr .profs .grp{display:none}.dhdr .profs{margin-top:8px}.dhdr .profs button{min-height:36px;padding:0 12px;font-size:15px}
 #smap{height:max(360px,calc(100vh - 335px))!important}
 .sfl2[hidden]{display:none!important}
+.dmain.hasmap{grid-template-columns:1fr}.dmain.hasmap .dside{display:none}
 </style>
 </head>
 <body>
@@ -455,7 +456,7 @@ drawProfiles();syncInputs();render();
 
 // ---- map: same maps as the mortar calculator, embedded ----
 const SMAP=$("smap");let smapReady=false;
-function smapSync(){const on=["tsavo","kambori","highlands","training"].includes(S.map);$("smapBand").style.display=on?"":"none";$("dmain").classList.toggle("nomap",!on);
+function smapSync(){const on=["tsavo","kambori","highlands","training"].includes(S.map);$("smapBand").style.display=on?"":"none";$("dmain").classList.toggle("nomap",!on);$("dmain").classList.toggle("hasmap",on);
   if(on&&!SMAP.getAttribute("src"))SMAP.setAttribute("src","index.html?embed=sniper");
   if(on&&smapReady)try{SMAP.contentWindow.postMessage({type:"bellumSetMap",map:S.map},"*");}catch(_){}}
 SMAP.addEventListener("load",()=>{smapReady=true;smapSync();try{SMAP.contentWindow.postMessage({type:"bellumMapPing"},"*");}catch(_){}});
