@@ -245,6 +245,7 @@ function spinDrift(P,C,tof){
 }
 const BUL={
   wm300:{massG:14.256,diamMM:7.82,lenMM:38.9,twistIn:10,tempSens:0.45},
+  nm300:{massG:13.932,diamMM:7.82,lenMM:40.59,twistIn:8,tempSens:0.45},
   lm338:{massG:16.2,diamMM:8.5852,lenMM:41,twistIn:10,tempSens:0.2},
   m80:{massG:9.53,diamMM:7.62,lenMM:28.7,twistIn:12,tempSens:0.55},
   b303:{massG:11.275,diamMM:7.9248,lenMM:32.5,twistIn:-10,tempSens:0.55},
@@ -254,7 +255,7 @@ const BUILTIN=[
   {id:"t5000-300wm",name:"T-5000 .300 Win Mag",builtin:true,...T5,mv:869,sd:4,bc:0.31,bullet:BUL.wm300,res:[0.014,-0.012,-0.023,-0.024,-0.023,-0.026,-0.02,-0.025,-0.02,-0.008,-0.003,0.002,0.019,0.021,0.04],rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]},
   {id:"t5000-338",name:"T-5000 .338 Lapua",builtin:true,...T5,mv:890,sd:4,bc:0.322,bullet:BUL.lm338,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700]},
   {id:"t5000-762",name:"T-5000 7.62×51",builtin:true,...T5,mv:800,sd:1,bc:0.2,bullet:BUL.m80,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200]},
-  {id:"mrad-300wm",name:"MRAD .300 Win Mag",builtin:true,sh:0.08481,zc:2.864157,unit:"moa",click:0.25,travel:240,ffp:true,group:"sniper",res:[0.0176,-0.018,-0.0268,-0.0282,-0.0286,-0.0275,-0.0267,-0.0223,-0.0174,-0.0164,-0.0079,0.0019,0.0145,0.0242,0.0426],mv:869,sd:4,bc:0.31,bullet:BUL.wm300,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]}
+  {id:"mrad-300nm",name:"MRAD .300 Norma Mag",builtin:true,sh:0.08481,zc:2.90888,unit:"moa",click:0.25,travel:240,ffp:true,group:"sniper",res:[0.0587,0.025,0.0167,0.0153,0.0149,0.0158,0.0164,0.0203,0.0245,0.0252,0.0325,0.0408,0.0513,0.0592,0.0748],mv:920,sd:4,bc:0.354,bullet:BUL.nm300,rows:[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500]}
   ,{id:"lee-no32",name:"Lee-Enfield · No.32",group:"sniper",builtin:true,est:true,sh:0.06,zeroR:274.32,unit:"moa",click:1,travel:0,sfp:3.5,mv:744,sd:2,bc:0.24,bullet:BUL.b303,rows:[100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]}
 ].map(p=>({...p,rows:p.rows.map(r=>({r}))}));
 const MAPS=[
@@ -293,7 +294,7 @@ try{const d=JSON.parse(localStorage.getItem("bellumDope")||"{}");delete d.zero;O
 if(!S.v2){S.spin=1;S.v2=1;}
 if(!MAPS.find(m=>m.id===S.map))S.map="std";{const M1=MAPS.find(m=>m.id===S.map);Object.assign(S,{temp:M1.temp,alt:M1.alt,hum:M1.hum,lat:M1.lat,ang:0});}
 S.profiles=S.profiles.map(p=>p.fit?{...p,mv:p.fit.mv,bc:p.fit.bc,sh:SH,zc:p.fit.zc,res:p.fit.res,wmul:p.fit.wmul,sd:0,bullet:null,travel:0,fit:undefined}:p);
-if(!S.cur||![...BUILTIN,...(S.profiles||[])].some(p=>p.id===S.cur))S.cur=BUILTIN[0].id;
+if(S.cur==="mrad-300wm")S.cur="mrad-300nm";if(!S.cur||![...BUILTIN,...(S.profiles||[])].some(p=>p.id===S.cur))S.cur=BUILTIN[0].id;
 const save=()=>{try{localStorage.setItem("bellumDope",JSON.stringify(S));}catch(e){}};
 function ensureZero(P){if(P.zc==null&&P.zeroR){const C0={temp:15,alt:0,hum:0,ang:0,ws:0,clock:0,lat:0,hdg:null};const p=fly3(P,C0,[P.zeroR])[0];P.zc=(-p.y+P.sh)/P.zeroR*1000;}return P;}
 const allProfiles=()=>[...BUILTIN,...S.profiles];
