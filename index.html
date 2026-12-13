@@ -238,7 +238,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
   <p class="eff num" id="eff"></p>
 </header>
 
-<section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><div class="csec fzsec" id="fzsec"><div class="wk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
+<section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div id="wq" hidden></div></div><div class="csec fzsec" id="fzsec"><div class="wk" id="fzk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact (default)</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Right-click</b> the map (or hold on a phone) to move the mortar.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Tap your mortar, then tap the target."></canvas>
     <div class="mhint" id="mhint"></div>
@@ -616,10 +616,10 @@ function draw(){
         const el=(a,b)=>{mx.beginPath();mx.ellipse(ax,ay,Math.max(b*mpp,2*d),Math.max(a*mpp,2*d),rot,0,7);};
         if(DISP.heat==null){mx.setLineDash([4*d,4*d]);mx.strokeStyle="rgba(255,210,63,.75)";mx.lineWidth=1.5*d;el(DISP.ah,DISP.bh);mx.stroke();mx.setLineDash([]);}
         mx.fillStyle="rgba(255,210,63,.22)";mx.strokeStyle="#ffd23f";mx.lineWidth=2*d;el(DISP.a,DISP.b);mx.fill();mx.stroke();}}
-      if(!EMBED&&M_().id==="m224"){const f=FZ(),g1=geometry(),ax=tx+(g1?(S.ce||0):0)*mpp,ay=ty-(g1?(S.cn||0):0)*mpp;
-        
-        mx.fillStyle="rgba(255,60,30,.28)";mx.strokeStyle="rgba(255,60,30,.95)";mx.lineWidth=1.5*d;mx.beginPath();mx.arc(ax,ay,Math.max(3*mpp,2*d),0,7);mx.fill();mx.stroke();
-}
+      if(!EMBED&&SHELLS[M_().id]){const sh=SHELLS[M_().id],g1=geometry(),ax=tx+(g1?(S.ce||0):0)*mpp,ay=ty-(g1?(S.cn||0):0)*mpp;
+        mx.strokeStyle="rgba(255,150,40,.9)";mx.lineWidth=1.5*d;mx.setLineDash([3*d,4*d]);mx.beginPath();mx.arc(ax,ay,Math.max(sh.frag*mpp,3*d),0,7);mx.stroke();mx.setLineDash([]);
+        if(sh.outer){mx.fillStyle="rgba(255,60,30,.25)";mx.strokeStyle="rgba(255,60,30,.95)";mx.beginPath();mx.arc(ax,ay,Math.max(sh.outer*mpp,2*d),0,7);mx.fill();mx.stroke();}
+      }
       if(Math.abs(S.cn||0)>=.5||Math.abs(S.ce||0)>=.5){const cx=tx+(S.ce||0)*mpp,cy=ty-(S.cn||0)*mpp;
         mx.strokeStyle="#ffd23f";mx.lineWidth=2*d;mx.setLineDash([5*d,4*d]);mx.beginPath();mx.moveTo(tx,ty);mx.lineTo(cx,cy);mx.stroke();mx.setLineDash([]);
         mx.beginPath();mx.arc(cx,cy,7*d,0,7);mx.stroke();mx.beginPath();mx.moveTo(cx-11*d,cy);mx.lineTo(cx+11*d,cy);mx.moveTo(cx,cy-11*d);mx.lineTo(cx,cy+11*d);mx.stroke();}
@@ -840,18 +840,31 @@ if(EMBED){
   setTimeout(postSniper,400);
 }
 
-/* ---- M224 fuses (DA_M720A1_Fuse_*) and burst rings ---- */
-// From the game files: fuse descriptions (DA_M720A1_Fuse_*), blast core of BP_Mortar_M720A1
-// (InnerRadius 150 cm full damage, DamageFalloff 150 cm to nothing). The fragment reach is not in the data
-// files, so it is not drawn.
+/* ---- Shell burst data, game files only ---- */
+// Blast: TriggerDefinition of BP_Mortar_M720A1 / BP_Projectile_Type63_HE / BP_Projectile_3VO35_HE
+// (InnerRadius = full damage, OuterRadius = damage reaches zero, DamageFalloff exponent).
+// Fragments: PBFragmentationComponent FragmentationOuterRadius. 3VO35 leaves OuterRadius at the code
+// default, which is not in the data files, so its blast edge is not drawn.
+const SHELLS={
+  t63:{shell:"Type 63 HE",dmg:125,inner:0.25,outer:10,fall:5,frag:30},
+  m224:{shell:"M720A1",dmg:150,inner:0.25,outer:12,fall:6,frag:40},
+  "2b25":{shell:"3VO35 HE",dmg:200,inner:0.25,outer:null,fall:6,frag:40,fragN:12000,fragDmg:125}};
+// M224 fuse modes: BP_Mortar_M720A1 FuseModes (DefaultFuseModeIndex 2 = IMP); text from DA_M720A1_Fuse_*.
 const FUZES={
-  prx:{n:"PRX",h:2.13,d:"Proximity: bursts 7 ft above the surface the shell falls toward."},
-  nsb:{n:"NSB",h:0.91,d:"Near-surface burst: bursts 3 ft above it, fragments thrown level across open ground."},
+  prx:{n:"PRX",h:2.1336,d:"Proximity: bursts 7 ft above the surface the shell falls toward."},
+  nsb:{n:"NSB",h:0.9144,d:"Near-surface burst: bursts 3 ft above it, fragments thrown level across open ground."},
   imp:{n:"IMP",h:0,d:"Impact: bursts where the shell strikes."},
   dly:{n:"DLY",h:0,d:"Delay: tries to get through a roof or wall first and bursts inside; on the surface if it cannot."}};
-const FZ=()=>FUZES[S.fz]||FUZES.prx;
-function fuzeUI(){const on=M_().id==="m224";$("fzsec").hidden=!on;$("fz").value=S.fz&&FUZES[S.fz]?S.fz:"prx";
-  const f=FZ();$("fzd").textContent=(f.n==="DLY"?"Bursts inside if it gets through":f.h?`Bursts ${f.h.toFixed(1)} m up`:"Bursts on impact")+" · blast 3 m";$("fzd").title=f.d+" Blast: full damage to 1.5 m, fading to nothing at 3 m (game file).";$("fz").title=f.d;}
+const FZ=()=>FUZES[S.fz]||FUZES.imp;
+function fuzeUI(){const M=M_(),sh=SHELLS[M.id],on=M.id==="m224";$("fzsec").hidden=!sh;$("fz").hidden=!on;
+  $("fzk").innerHTML=on?'FUZE <span class="fzh">· M720A1</span>':'SHELL <span class="fzh">· '+(sh?sh.shell:"")+'</span>';
+  if(!sh)return;$("fz").value=S.fz&&FUZES[S.fz]?S.fz:"imp";
+  const f=FZ(),blast=sh.outer?`blast ${sh.outer} m`:"blast edge not in files";
+  const how=!on?"Bursts on impact":f.n==="DLY"?"Bursts 1 m past a roof or wall it gets through":f.h?`Bursts ${f.h.toFixed(2)} m up`:"Bursts on impact";
+  $("fzd").textContent=`${how} · ${blast} · fragments ${sh.frag} m`;
+  const t=`Blast: ${sh.dmg} damage within ${sh.inner} m`+(sh.outer?`, falling to zero at ${sh.outer} m (falloff exponent ${sh.fall}).`:`, falloff exponent ${sh.fall}; the outer edge is a code default not in the data files.`)+` Fragments reach ${sh.frag} m`+(sh.fragN?` (${sh.fragN} fragments, ${sh.fragDmg} damage each).`:".")+
+    (on?" "+f.d+(f.h?" The proximity sensor looks 15 m ahead.":f.n==="DLY"?" Delay round: 1 m burst distance after penetrating.":""):"");
+  $("fzd").title=t;$("fz").title=on?f.d:"";}
 $("fz").addEventListener("change",e=>{S.fz=e.target.value;save();fuzeUI();redraw();});
 render=function(){loadMap();_render();fuzeUI();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
