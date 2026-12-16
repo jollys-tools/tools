@@ -515,9 +515,9 @@ const MAPIMG={"Highlands": "data:image/webp;base64,UklGRhLxBwBXRUJQVlA4IAbxBwAwT
 // Map image + height tiles come from the game's map tile sets (DA_<Map>_TileSet).
 // Image covers WorldCenter ± WorldExtent; north is up (CompassNorth -90 → -Y), east is right.
 const MAPGEO={
-  tsavo:{n:8,noL0:1,n0:24,size:6120,hmin:-320.627,hmax:-202.318,img:"Tsavo",oe:471000,on:9621000},
-  kambori:{n:4,noL0:1,n0:16,size:4096,hmin:-4.208,hmax:32.447,img:"Kambori",oe:611000,on:1293000},
-  highlands:{n:8,noL0:1,n0:32,size:8192,hmin:-83.839,hmax:608.061,img:"Highlands",oe:760000,on:8276000},
+  tsavo:{n:8,n0:24,size:6120,hmin:-320.627,hmax:-202.318,img:"Tsavo",oe:471000,on:9621000},
+  kambori:{n:4,n0:16,size:4096,hmin:-4.208,hmax:32.447,img:"Kambori",oe:611000,on:1293000},
+  highlands:{n:8,n0:32,size:8192,hmin:-83.839,hmax:608.061,img:"Highlands",oe:760000,on:8276000},
   training:{n:4,n0:8,size:2560,hmin:-108.390,hmax:195.808,img:"TrainingLevel",a0:4,oe:611000,on:1293000}};
 // B-TAK grid (DA_GridDefinition_*): origin = map top-left, easting grows east, northing grows north from the bottom edge. Checked against an in-game cursor grid.
 const pad5=n=>String(Math.floor(((n%1e5)+1e5)%1e5)).padStart(5,"0");
