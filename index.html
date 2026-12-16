@@ -357,9 +357,10 @@ function solveCharge(M,ci,R,dh,B,wind,air){
     let lo=M.lo,hi=M.hi,r=null;
     for(let i=0;i<26;i++){const m=(lo+hi)/2;r=dist(v0,M.bc,m,air,wa,wc,dh);if(r.d>R)lo=m;else hi=m;}
     const th=(lo+hi)/2;r=dist(v0,M.bc,th,air,wa,wc,dh);
-    const phi=Math.atan2(r.z,r.x)/D2R;delta-=phi;
+    // phi is measured from the aim line, so the impact bearing is B+delta+phi; steer that onto B.
+    const phi=Math.atan2(r.z,r.x)/D2R,err=delta+phi;delta-=err;
     res={th,t:r.t,drift:0};
-    if(Math.abs(phi)<0.01)break;
+    if(Math.abs(err)<0.01)break;
   }
   OM=null;
   // sensitivity: metres per mil near this elevation
