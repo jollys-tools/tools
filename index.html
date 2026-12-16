@@ -370,16 +370,19 @@ function solveCharge(M,ci,R,dh,B,wind,air){
   return res;
 }
 
-// Shell spread from the game files (DA_MortarDefinition_*, DA_Weapon_M224, CF_*Heat* curves)
+// Shell spread from the game files (DA_MortarDefinition_*, DA_Weapon_M224, CF_*Heat* curves) and the game's firing code:
+// direction = random cone, tilt up to the full dispersion value (mils, 6400/circle); muzzle speed = bell curve,
+// SD = MuzzleSpeedSpreadPercent (code default 1%, no asset overrides it) of the charge speed, capped at 3 SD.
+// Emplaced mortars: x1.5 (BaseplateUnsettledDispersionMultiplier) for BaseplateSettleSeconds = 8 s after setting up.
 const DISPD={t63:{mils:2.4,curve:[[0,1],[.5,1.25],[1,1.75]]},"2b25":{mils:2.4,curve:[[0,1],[.5,1.25],[1,1.75]]},
-  m224:{mils:7.5/60*MIL,vsd:2,curve:[[0,1],[25,1.125],[50,1.25],[75,1.5],[100,1.75]],perRound:10,half:13.86}};
-const SHOTS=[];setInterval(()=>{if(SHOTS.length&&typeof M_==="function"&&M_().id==="m224"&&window.DISP&&DISP.heat>0.5)render();},2000);
+  m224:{mils:7.5/60*MIL,curve:[[0,1],[25,1.125],[50,1.25],[75,1.5],[100,1.75]],perRound:10,half:13.86}};
+const SPD_PCT=1;const SHOTS=[];setInterval(()=>{if(SHOTS.length&&typeof M_==="function"&&M_().id==="m224"&&window.DISP&&DISP.heat>0.5)render();},2000);
 function curveAt(c,x){if(x<=c[0][0])return c[0][1];for(let i=1;i<c.length;i++)if(x<=c[i][0]){const[a,b]=[c[i-1],c[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return c[c.length-1][1];}
 function m224Heat(){const now=performance.now(),D=DISPD.m224;let h=0;for(const t of SHOTS)h+=D.perRound*Math.pow(.5,(now-t)/1000/D.half);return Math.min(100,h);}
 function calcDisp(M,ci,sol,R,dh,air){const D=DISPD[M.id];if(!D||!sol||sol.err)return null;
   const heat=M.id==="m224"?m224Heat():null,mult=heat==null?1:curveAt(D.curve,heat),hotM=D.curve[D.curve.length-1][1];
   const one=k=>{const th=D.mils*k;let a=sol.mpm*th;const b=R*th*2*Math.PI/6400;
-    if(D.vsd){const v=M.ch[ci],dv=Math.abs(dist(v+D.vsd,M.bc,sol.th,air,0,0,dh).d-dist(v,M.bc,sol.th,air,0,0,dh).d);a=Math.hypot(a,dv);}
+    {const v=M.ch[ci],dv=Math.abs(dist(v*(1+2*SPD_PCT/100),M.bc,sol.th,air,0,0,dh).d-dist(v,M.bc,sol.th,air,0,0,dh).d);a=Math.hypot(a,dv);} // 2 SD of speed = 95% of rounds
     return{a,b};};
   const c=one(mult),h=one(hotM);return{a:c.a,b:c.b,ah:h.a,bh:h.b,heat,mult};}
 let S={pat:3,spc:25,m:"t63",map:"tsavo",R:null,B:null,tel:null,myel:null,ws:"",wdir:0,sd:null,sb:null,add:0,lat:0,tc:0};
@@ -749,7 +752,7 @@ function updStrip(){
   else{
     const mil=$("oM").firstChild?$("oM").firstChild.textContent:"—",unit=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
     const aim=W_aim();
-    html=`<span><i>CHARGE</i><b>${$("oC").firstChild.textContent}</b></span><span><i>${unit==="MIL"?"ELEVATION":"SIGHT"}</i><b>${mil}</b><em>${unit}</em></span><span><i>BEARING</i><b>${aim}</b><em>°</em></span><span><i>DIST</i><b>${Math.round(geometry().R)}</b><em>m</em></span><span><i>FLIGHT</i><b>${t("oT").replace(" s","")}</b><em>s</em></span>`+(window.DISP?`<span class="spr"><i>SPREAD${DISP.heat!=null?` · BARREL HEAT ${Math.round(DISP.heat)}%`:""}</i><b>±${Math.round(DISP.a)} × ±${Math.round(DISP.b)} m</b><em>long × wide</em>${DISP.heat==null?`<em>hot barrel up to ±${Math.round(DISP.ah)} × ±${Math.round(DISP.bh)} m</em>`:""}</span>`:"")+``;
+    html=`<span><i>CHARGE</i><b>${$("oC").firstChild.textContent}</b></span><span><i>${unit==="MIL"?"ELEVATION":"SIGHT"}</i><b>${mil}</b><em>${unit}</em></span><span><i>BEARING</i><b>${aim}</b><em>°</em></span><span><i>DIST</i><b>${Math.round(geometry().R)}</b><em>m</em></span><span><i>FLIGHT</i><b>${t("oT").replace(" s","")}</b><em>s</em></span>`+(window.DISP?`<span class="spr"><i>SPREAD${DISP.heat!=null?` · BARREL HEAT ${Math.round(DISP.heat)}%`:""}</i><b>±${Math.round(DISP.a)} × ±${Math.round(DISP.b)} m</b><em>long × wide</em>${DISP.heat==null?`<em>hot barrel up to ±${Math.round(DISP.ah)} × ±${Math.round(DISP.bh)} m · ×1.5 for 8 s after setting up</em>`:""}</span>`:"")+``;
   }
   $("mstrip").innerHTML=html;
   const p2=MP();$("mlab").dataset.t=p2&&p2.t&&ok?`${$("oM").firstChild.textContent} ${$("oM").querySelector("small")?$("oM").querySelector("small").textContent:""} · ${Math.round((geometry()||{R:S.R}).R)} m`:"";
