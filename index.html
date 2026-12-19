@@ -150,12 +150,12 @@ summary{cursor:pointer;min-height:32px}
 .eff{margin:12px 0 0;font-size:18px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 26px}.effh{flex-basis:100%;font-size:14px;font-weight:600}.effr b{color:var(--ink)}.effr i{font-style:normal;font-size:15px;margin-right:6px}.effr.on{color:var(--ink)}
 #wq{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#wq button{min-height:38px;padding:0;font:600 16px "Saira Condensed",sans-serif}
 @media(max-width:600px){#wq{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cg{position:absolute;right:10px;top:58px;background:rgba(14,14,14,.88);border:1px solid #3a3a3a;border-top:2px solid #f2c230;border-radius:6px;padding:8px 12px;min-width:210px;pointer-events:none;color:#fff}
-.cgk{font:700 12px Barlow,sans-serif;letter-spacing:.12em;color:#f2c230}
-.cgv{font:700 30px/1.1 "Saira Condensed",sans-serif;letter-spacing:.02em;margin:2px 0 6px}
-.cgr{display:flex;gap:14px;border-top:1px solid #333;padding-top:5px}
-.cgr span{display:flex;flex-direction:column}.cgr b{font:700 17px "Saira Condensed",sans-serif}.cgr i{font:600 10px Barlow,sans-serif;letter-spacing:.08em;color:#999;font-style:normal}
-.cgm{font:600 13px Barlow,sans-serif;color:#bbb;margin-top:5px}
+.cg{position:absolute;right:10px;top:10px;background:rgba(14,14,14,.88);border:1px solid #3a3a3a;border-top:2px solid #f2c230;border-radius:6px;padding:5px 10px;min-width:170px;pointer-events:none;color:#fff}
+.cgk{font:700 10px Barlow,sans-serif;letter-spacing:.12em;color:#f2c230}
+.cgv{font:700 24px/1.1 "Saira Condensed",sans-serif;letter-spacing:.02em;margin:1px 0 4px}
+.cgr{display:flex;gap:12px;border-top:1px solid #333;padding-top:4px}
+.cgr span{display:flex;flex-direction:column}.cgr b{font:700 15px "Saira Condensed",sans-serif}.cgr i{font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#999;font-style:normal}
+.cgm{font:600 11px Barlow,sans-serif;color:#bbb;margin-top:3px}
 .gform{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#000}
 .gform label{font:600 12px Barlow,sans-serif;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase}
 .gform input{font:700 24px "Saira Condensed",sans-serif;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px 10px;min-height:44px;width:100%}
@@ -183,7 +183,8 @@ summary{cursor:pointer;min-height:32px}
 .mapwrap:fullscreen,.mapwrap.fs{position:fixed;inset:0;z-index:50;border-radius:0;border:0;width:100vw;height:100vh;height:100dvh}
 .mapwrap:fullscreen #mc,.mapwrap.fs #mc{height:100%;min-height:0;max-height:none}
 @media(max-width:600px){.gbox b{font-size:22px}}
-.mtl .mhint{position:static}
+#mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 13px Barlow,sans-serif;padding:5px 12px;white-space:nowrap;max-width:none;z-index:2}
+@media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
 .trow{display:flex;gap:6px;align-items:center}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
 .trow .tb{min-height:36px;padding:0 10px;font:600 14px Barlow,sans-serif;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 .tmsg{margin-top:4px;font:500 12px/1.35 Barlow,sans-serif;color:#9a9a9a}.tmsg.on{color:#7fe08a}.tmsg.err{color:#ff8a8a}
@@ -261,7 +262,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 <section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div class="wbarrow"><select id="wbar" aria-label="How full the B-TAK wind bar is (optional)" title="How full the white bar next to the B-TAK wind reading is. Optional: makes the wind speed more exact."><option value="">Wind bar: not set</option><option value="0">Wind bar 0%</option><option value="10">Wind bar 10%</option><option value="20">Wind bar 20%</option><option value="30">Wind bar 30%</option><option value="40">Wind bar 40%</option><option value="50">Wind bar 50%</option><option value="60">Wind bar 60%</option><option value="70">Wind bar 70%</option><option value="80">Wind bar 80%</option><option value="90">Wind bar 90%</option><option value="100">Wind bar 100%</option></select></div><div id="wq" hidden></div></div><div class="csec fzsec" id="fzsec"><div class="wk" id="fzk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact (default)</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Click</b> the map to move the mortar. <b>Right-click</b> (or hold on a phone) sets the target.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Click your mortar, then right-click (or hold) the target."></canvas>
-    <div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div></div><div class="mhint" id="mhint"></div><div class="tbadge" id="tBadge" hidden></div></div>
+    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div></div><div class="tbadge" id="tBadge" hidden></div></div>
     <div class="mbtns">
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
@@ -689,8 +690,9 @@ function draw(){
     mx.fillStyle="#000";mx.beginPath();mx.arc(mxp,myp,3*d,0,7);mx.fill();
   }
   // north arrow
-  mx.fillStyle="rgba(0,0,0,.55)";mx.fillRect(w-40*d,10*d,30*d,40*d);mx.fillStyle="#fff";mx.font=`700 ${13*d}px Barlow,sans-serif`;mx.textAlign="center";mx.fillText("N",w-25*d,46*d);
-  mx.beginPath();mx.moveTo(w-25*d,15*d);mx.lineTo(w-31*d,30*d);mx.lineTo(w-19*d,30*d);mx.fill();
+  {const cgE=$("cg"),sh=cgE&&cgE.offsetParent&&cgE.offsetTop<60?(cgE.offsetWidth+6)*d:0,nx=w-sh;
+  mx.fillStyle="rgba(0,0,0,.55)";mx.fillRect(nx-40*d,10*d,30*d,40*d);mx.fillStyle="#fff";mx.font=`700 ${13*d}px Barlow,sans-serif`;mx.textAlign="center";mx.fillText("N",nx-25*d,46*d);
+  mx.beginPath();mx.moveTo(nx-25*d,15*d);mx.lineTo(nx-31*d,30*d);mx.lineTo(nx-19*d,30*d);mx.fill();}
   // scale bar
   if(w/d>=600){const sb=[50,100,200,500,1000,2000].find(m=>m*mpp>70*d)||2000,by=h;mx.fillStyle="rgba(0,0,0,.55)";mx.fillRect(8*d,by-30*d,sb*mpp+50*d,22*d);
   mx.fillStyle="#fff";mx.fillRect(14*d,by-17*d,sb*mpp,4*d);mx.font=`600 ${12*d}px Barlow,sans-serif`;mx.textAlign="left";mx.fillText(sb+" m",20*d+sb*mpp,by-12*d);}
