@@ -685,7 +685,8 @@ function draw(){
     const R=EMBED?[]:ringsFor().r;
     R.forEach(([mn,mxr],i)=>{
       mx.setLineDash(i?[10*d,6*d]:[]);mx.lineWidth=2*d;
-      mx.strokeStyle=i?"rgba(255,255,255,.55)":"rgba(255,255,255,.85)";
+      if(i===R.length-1){mx.strokeStyle="rgba(0,0,0,.9)";mx.lineWidth=4.5*d;mx.beginPath();mx.arc(mxp,myp,mxr*mpp,0,7);mx.stroke();mx.lineWidth=2*d;} // black edge on the outer ring, same dashes so the gaps stay open
+      mx.strokeStyle=i===R.length-1?"#fff":i?"rgba(255,255,255,.55)":"rgba(255,255,255,.85)";
       mx.beginPath();mx.arc(mxp,myp,mxr*mpp,0,7);mx.stroke();
       mx.strokeStyle=i?"rgba(255,90,90,.45)":"rgba(255,90,90,.75)";
       mx.beginPath();mx.arc(mxp,myp,mn*mpp,0,7);mx.stroke();
