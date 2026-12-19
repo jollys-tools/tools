@@ -547,15 +547,9 @@ const MAPIMG={"Highlands": "data:image/webp;base64,UklGRhLxBwBXRUJQVlA4IAbxBwAwT
 // Paper sets have the same extent as satellite; the Training Area has no paper set. Paper has no full-detail level 0.
 const STY={sat:{t:"atl1/"},paper:{t:"atlP/",ov:"ovP/",bg:"#d9d4c5"},dark:{t:"atlD/",ov:"ovD/",bg:"#1d2124"}};
 function stOf(){const g=MAPGEO[S.map];return g&&g.img!=="TrainingLevel"&&STY[S.style]?S.style:"sat";}
-// Artifact build: the paper images come in one bundle file per style (file-count limit).
-const BUN={};
-function bun(k){return BUN[k]||(BUN[k]=fetch("paper"+k+".bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>{const n=new DataView(buf).getUint32(0,true);
-  return{buf,idx:JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),o:4+n,u:{}};}));}
-function setSrc(im,path){
-  if(!BUNDLE||!/^(atl|ov)[PD]\//.test(path)){im.src=path;return;}
-  bun(path.charAt(path.indexOf("/")-1)).then(b=>{const e=b.idx[path];if(!e){im.onerror&&im.onerror();return;}
-    im.src=b.u[path]||(b.u[path]=URL.createObjectURL(new Blob([new Uint8Array(b.buf,b.o+e[0],e[1])],{type:"image/webp"})));}).catch(()=>{im.onerror&&im.onerror();});
-}
+// Artifact build: the paper images are stored as the artifact's assets (file-count limit), BUNDLE maps path -> asset url.
+function setSrc(im,path){im.src=BUNDLE&&BUNDLE[path]||path;}
+
 // ---------- Clickable map ----------
 // Map image + height tiles come from the game's map tile sets (DA_<Map>_TileSet).
 // Image covers WorldCenter ± WorldExtent; north is up (CompassNorth -90 → -Y), east is right.
