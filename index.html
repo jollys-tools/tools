@@ -171,11 +171,11 @@ summary{cursor:pointer;min-height:32px}
 .mapwrap{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0b0b}
 #mc{display:block;width:100%;height:min(calc(100vh - 290px),820px);min-height:380px;touch-action:none;cursor:crosshair}
 .mtl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;max-width:calc(100% - 20px);z-index:2}
-.gbox{display:flex;background:#000;border:1px solid #fff;border-radius:8px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+.gbox{display:flex;background:rgba(14,14,14,.88);border:1px solid #3a3a3a;border-top:2px solid #f2c230;border-radius:6px;overflow:hidden;color:#fff}
 .gbox[hidden]{display:none}
 .gbox .gb{display:flex;flex-direction:column;align-items:flex-start;padding:4px 10px 5px;min-width:0}
 .gbox .gb+.gb{border-left:1px solid #333}
-.gbox i{font:700 10px Barlow,sans-serif;letter-spacing:.1em;font-style:normal;color:#bdbdbd}
+.gbox i{font:700 10px Barlow,sans-serif;letter-spacing:.12em;font-style:normal;color:#f2c230}
 .gbox b{font:700 26px/1.05 "Saira Condensed",sans-serif;color:#fff;letter-spacing:.01em}
 .gbox em{white-space:nowrap;font:800 11px Barlow,sans-serif;font-style:normal;letter-spacing:.06em;padding:1px 6px;border-radius:4px;margin-top:2px;background:#333;color:#fff}
 .gbox em.red{background:#d32020;color:#fff}.gbox em.black{background:#fff;color:#000}.gbox em:empty{display:none}
@@ -188,7 +188,7 @@ summary{cursor:pointer;min-height:32px}
 .trow .tb{min-height:36px;padding:0 10px;font:600 14px Barlow,sans-serif;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 .tmsg{margin-top:4px;font:500 12px/1.35 Barlow,sans-serif;color:#9a9a9a}.tmsg.on{color:#7fe08a}.tmsg.err{color:#ff8a8a}
 .tbadge{background:#0d3d17;color:#b9f5c2;border:1px solid #2e8a42;font:700 13px Barlow,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:8px}.tbadge.off{background:#3d0d0d;color:#ffb9b9;border-color:#8a2e2e}
-.gbox.flash{animation:gflash 1.2s ease-out}@keyframes gflash{0%{border-color:#ffd23f;box-shadow:0 0 0 6px rgba(255,210,63,.55)}100%{border-color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.6)}}
+.gbox.flash{animation:gflash 1.2s ease-out}@keyframes gflash{0%{box-shadow:0 0 0 5px rgba(242,194,48,.6)}100%{box-shadow:0 0 0 0 rgba(242,194,48,0)}}
 .mhint{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.72);color:#fff;font:600 16px Barlow,sans-serif;padding:8px 12px;border-radius:10px;pointer-events:none;max-width:calc(100% - 80px)}
 .mbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mbtns button{min-height:40px;padding:0 12px;background:rgba(0,0,0,.75);color:#fff;border:1px solid #555;border-radius:10px;font:600 15px Barlow,sans-serif}
