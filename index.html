@@ -203,6 +203,7 @@ html.embed .gline{flex:1}
 @media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
 .trow{display:flex;gap:6px;align-items:center}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
 .trow .tb{min-height:36px;padding:0 10px;font:600 14px Barlow,sans-serif;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
+.tnr,.tol{margin-bottom:6px}.tnr input{text-transform:none;letter-spacing:.02em;font:600 15px Barlow,sans-serif}.tol select{flex:1;min-width:0;min-height:36px;font:600 14px Barlow,sans-serif;background:#000;color:#fff;border:1px solid #555;border-radius:8px;padding:0 6px}.tol[hidden]{display:none}
 .tmsg{margin-top:4px;font:500 12px/1.35 Barlow,sans-serif;color:#9a9a9a}.tmsg.on{color:#7fe08a}.tmsg.err{color:#ff8a8a}
 .tbadge{background:#0d3d17;color:#b9f5c2;border:1px solid #2e8a42;font:700 13px Barlow,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:8px}.tbadge.off{background:#3d0d0d;color:#ffb9b9;border-color:#8a2e2e}
 .gbox.flash{animation:gflash 1.2s ease-out}@keyframes gflash{0%{box-shadow:0 0 0 5px rgba(242,194,48,.6)}100%{box-shadow:0 0 0 0 rgba(242,194,48,0)}}
@@ -297,7 +298,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
       <div class="cgm num" id="cgm"></div>
     </div>
   </div>
-  <div class="mside"><div class="ctl"><div class="csec tsec" id="tsec"><div class="wk">TEAM LINK</div><div class="trow"><button id="tNew" type="button" class="tb">Start</button><input id="tCode" maxlength="8" placeholder="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Team code"><button id="tJoin" type="button" class="tb">Join</button><button id="tLeave" type="button" class="tb" hidden>Leave</button><button id="tCopy" type="button" class="tb" hidden title="Copy a link that joins this team">Link</button></div><div class="tmsg" id="tMsg">Your teammate sees your target, bearing and sight live. One presses Start and reads out the code, the other types it and presses Join.</div></div><div class="csec fzsec" id="fzsec"><div class="wk" id="fzk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact (default)</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div><div class="csec vsec"><div class="wk">VOICE</div><select id="vsel" aria-label="Voice input"><option value="off">Off</option><option value="on">Listen</option><option value="say">Listen + read answer</option></select><details class="vhelp"><summary>Voice instructions</summary><div class="vlist"><div><b>“mortar 73754 24060”</b> sets your mortar position</div><div><b>“target 74160 24366”</b> sets the target</div><div><b>“50 north east”</b> moves the shot 50 m NE (any direction, up to 200)</div><div><b>“clear”</b> removes corrections</div><div><b>“wind 3 to 5 south west”</b> (1-3, 3-5, 5-7, 7-9, 9-11) or <b>“no wind”</b></div></div></details><div class="vmsg" id="vh"></div></div><div class="csec ccorr"><div class="wk">CORRECTIONS</div><div class="cbar"><input id="camr" type="range" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><input id="camv" class="num" type="number" inputmode="numeric" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><span class="camu">m</span></div><div class="ccomp" id="ccomp"><button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button><button type="button" data-d="270">W</button><button id="clr" type="button" class="cmid">CLEAR</button><button type="button" data-d="90">E</button><button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button></div><p class="corr num" id="corr">No correction</p></div></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div></div>
+  <div class="mside"><div class="ctl"><div class="csec tsec" id="tsec"><div class="wk">TEAM LINK</div><div class="trow tnr"><input id="tName" maxlength="20" placeholder="your name" autocomplete="off" spellcheck="false" aria-label="Your name, shown to others when you press Start"></div><div class="trow tol" id="tOl"><select id="tOnline" aria-label="Teams online now: pick one to join"><option value="">Nobody online yet</option></select></div><div class="trow"><button id="tNew" type="button" class="tb">Start</button><input id="tCode" maxlength="8" placeholder="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Team code"><button id="tJoin" type="button" class="tb">Join</button><button id="tLeave" type="button" class="tb" hidden>Leave</button><button id="tCopy" type="button" class="tb" hidden title="Copy a link that joins this team">Link</button></div><div class="tmsg" id="tMsg">Your teammate sees your target, bearing and sight live. One presses Start and reads out the code, the other types it and presses Join.</div></div><div class="csec fzsec" id="fzsec"><div class="wk" id="fzk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact (default)</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div><div class="csec vsec"><div class="wk">VOICE</div><select id="vsel" aria-label="Voice input"><option value="off">Off</option><option value="on">Listen</option><option value="say">Listen + read answer</option></select><details class="vhelp"><summary>Voice instructions</summary><div class="vlist"><div><b>“mortar 73754 24060”</b> sets your mortar position</div><div><b>“target 74160 24366”</b> sets the target</div><div><b>“50 north east”</b> moves the shot 50 m NE (any direction, up to 200)</div><div><b>“clear”</b> removes corrections</div><div><b>“wind 3 to 5 south west”</b> (1-3, 3-5, 5-7, 7-9, 9-11) or <b>“no wind”</b></div></div></details><div class="vmsg" id="vh"></div></div><div class="csec ccorr"><div class="wk">CORRECTIONS</div><div class="cbar"><input id="camr" type="range" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><input id="camv" class="num" type="number" inputmode="numeric" min="0" max="200" step="1" value="10" aria-label="Correction distance in metres"><span class="camu">m</span></div><div class="ccomp" id="ccomp"><button type="button" data-d="315">NW</button><button type="button" data-d="0">N</button><button type="button" data-d="45">NE</button><button type="button" data-d="270">W</button><button id="clr" type="button" class="cmid">CLEAR</button><button type="button" data-d="90">E</button><button type="button" data-d="225">SW</button><button type="button" data-d="180">S</button><button type="button" data-d="135">SE</button></div><p class="corr num" id="corr">No correction</p></div></div><button id="fire2" type="button" class="fire2">FIRE</button><div class="num tm2" id="tm2"></div></div>
 </section>
 
 <section class="band">
@@ -1015,27 +1016,57 @@ function teamRecv(d){try{const j=JSON.parse(d);if(j.event&&j.event!=="message")r
   teamApply(m.s);}catch(_){}}
 function teamJoin(code,host){
   teamLeave(true);code=(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4){teamMsg("Type the team code first (4–8 letters or numbers).","err");return;}
-  TEAM.code=code;TEAM.last=host?"":JSON.stringify(teamState());TEAM.wait=!host;teamUI();
+  TEAM.code=code;TEAM.host=!!host;TEAM.last=host?"":JSON.stringify(teamState());TEAM.wait=!host;teamUI();if(typeof lobUI==="function")lobUI();
   teamMsg(host?"Team "+code+" started. Your teammate types "+code+" and presses Join.":"Joining "+code+"…","on");
   const es=new EventSource(RELAY+"/"+topic()+"/sse");TEAM.es=es;
   es.onmessage=e=>teamRecv(e.data);
-  es.onopen=()=>teamMsg(host?"Team "+code+" is live. Your teammate types "+code+" and presses Join.":"Live · joined team "+code,"on");
+  es.onopen=()=>teamMsg(host?"Team "+code+" is live. "+(myName()?"You show as "+myName()+" in the online list, or your teammate types "+code+".":"Your teammate types "+code+" and presses Join. Add your name to show up in the online list."):"Live · joined team "+code,"on");
   es.onerror=()=>{if(TEAM.es===es)teamMsg("Lost the connection to the relay. Retrying…","err");};
-  if(host){teamPush();}
+  if(host){teamPush();startAnnounce();}
   else fetch(RELAY+"/"+topic()+"/json?poll=1&since=12h").then(r=>r.ok?r.text():"").then(t=>{if(TEAM.code!==code)return;const L=t.trim().split("\n").filter(Boolean);
       for(let i=L.length-1;i>=0;i--){try{const j=JSON.parse(L[i]);if(j.event==="message"&&JSON.parse(j.message).f!==TEAM.me){teamRecv(L[i]);break;}}catch(_){}}})
     .catch(()=>{}).finally(()=>{if(TEAM.code===code){TEAM.wait=false;TEAM.last=JSON.stringify(teamState());}});
-  try{localStorage.setItem("bellumTeam",code);}catch(_){}
+  try{localStorage.setItem("bellumTeam",code);localStorage.setItem("bellumTeamHost",host?"1":"");}catch(_){}
 }
-function teamLeave(quiet){if(TEAM.es)TEAM.es.close();TEAM.es=null;TEAM.code=null;TEAM.wait=false;clearTimeout(TEAM.tm);teamUI();
-  if(!quiet){try{localStorage.removeItem("bellumTeam");}catch(_){}teamMsg("Left the team. Your teammate no longer sees your changes.");}}
+function teamLeave(quiet){if(typeof stopAnnounce==="function")stopAnnounce();TEAM.host=false;if(TEAM.es)TEAM.es.close();TEAM.es=null;TEAM.code=null;TEAM.wait=false;clearTimeout(TEAM.tm);teamUI();if(typeof lobUI==="function")lobUI();
+  if(!quiet){try{localStorage.removeItem("bellumTeam");localStorage.removeItem("bellumTeamHost");}catch(_){}teamMsg("Left the team. Your teammate no longer sees your changes.");}}
 const _save=save;save=function(){_save();teamPush();};
+// ---------- Online list (lobby) ----------
+// Anyone who presses Start with a name is announced on a shared lobby topic every 45 s; open pages list the
+// announcements from the last 2.5 minutes. Picking a name joins that team. Everyone using the tool can see the names.
+const LOBBY="bellum-mortar-lobby-v1",ONL={};let lobES=null,annT=0;
+const MNAME={t63:"Type 63",m224:"M224","2b25":"2B25"};
+function myName(){return($("tName").value||"").trim().slice(0,20);}
+function lobPost(o,beacon){const u=RELAY+"/"+LOBBY,b=JSON.stringify(Object.assign({lob:1,f:TEAM.me},o));
+  if(beacon&&navigator.sendBeacon){try{navigator.sendBeacon(u,new Blob([b],{type:"text/plain"}));return;}catch(_){}}
+  fetch(u,{method:"POST",body:b,keepalive:!!beacon}).catch(()=>{});}
+function announce(){if(!TEAM.code||!TEAM.host||!myName())return;lobPost({n:myName(),c:TEAM.code,m:S.m,map:S.map});}
+function startAnnounce(){clearInterval(annT);if(TEAM.host&&myName()){announce();annT=setInterval(announce,45000);}}
+function stopAnnounce(){clearInterval(annT);annT=0;if(TEAM.host&&TEAM.code)lobPost({bye:1,c:TEAM.code},true);}
+function lobRecv(d){try{const j=JSON.parse(d);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message);if(!m||!m.lob||m.f===TEAM.me)return;
+  if(m.bye){delete ONL[m.f];}else if(typeof m.n==="string"&&/^[A-Z0-9]{4,8}$/.test(m.c||""))ONL[m.f]={n:m.n.slice(0,20),c:m.c,m:m.m,map:m.map,t:(j.time||Date.now()/1000)*1000};
+  lobUI();}catch(_){}}
+function lobUI(){
+  const sel=$("tOnline"),now=Date.now();for(const k in ONL)if(now-ONL[k].t>150000)delete ONL[k];
+  const L=Object.values(ONL).sort((a,b)=>a.n.localeCompare(b.n));
+  sel.innerHTML="";const o0=document.createElement("option");o0.value="";o0.textContent=L.length?`${L.length} online · pick to join`:"Nobody online yet";sel.appendChild(o0);
+  for(const x of L){const o=document.createElement("option");o.value=x.c;o.textContent=`${x.n} · ${(MAPS.find(m=>m.id===x.map)||{name:""}).name} · ${MNAME[x.m]||""}`;sel.appendChild(o);}
+  $("tOl").hidden=!!TEAM.code;
+}
+function lobStart(){if(EMBED||lobES)return;
+  fetch(RELAY+"/"+LOBBY+"/json?poll=1&since=3m").then(r=>r.ok?r.text():"").then(t=>{for(const l of t.trim().split("\n"))if(l)lobRecv(l);}).catch(()=>{});
+  lobES=new EventSource(RELAY+"/"+LOBBY+"/sse");lobES.onmessage=e=>lobRecv(e.data);setInterval(lobUI,20000);}
+$("tOnline").addEventListener("change",e=>{const c=e.target.value;if(!c)return;e.target.value="";teamJoin(c,false);});
+try{$("tName").value=localStorage.getItem("bellumName")||"";}catch(_){}
+$("tName").addEventListener("change",()=>{try{localStorage.setItem("bellumName",myName());}catch(_){}if(TEAM.host)startAnnounce();});
+addEventListener("pagehide",()=>{if(TEAM.host&&TEAM.code)lobPost({bye:1,c:TEAM.code},true);});
+lobStart();
 $("tNew").addEventListener("click",()=>{const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";const r=crypto.getRandomValues(new Uint8Array(6));for(const x of r)c+=A[x%A.length];teamJoin(c,true);});
 $("tJoin").addEventListener("click",()=>teamJoin($("tCode").value,false));
 $("tCode").addEventListener("keydown",e=>{if(e.key==="Enter"&&!TEAM.code)teamJoin($("tCode").value,false);});
 $("tLeave").addEventListener("click",()=>teamLeave());
 $("tCopy").addEventListener("click",()=>{const u=location.href.split("#")[0]+"#team="+TEAM.code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>teamMsg("Link copied. Send it to your teammate.","on"),()=>teamMsg("Join link: "+u,"on"));});
-if(!EMBED){const h=/team=([A-Za-z0-9]{4,8})/.exec(location.hash);let c=h&&h[1];if(!c)try{c=localStorage.getItem("bellumTeam");}catch(_){}if(c)setTimeout(()=>teamJoin(c,false),300);}
+if(!EMBED){const h=/team=([A-Za-z0-9]{4,8})/.exec(location.hash);let c=h&&h[1];if(!c)try{c=localStorage.getItem("bellumTeam");}catch(_){}if(c){let hst=false;try{hst=!h&&localStorage.getItem("bellumTeamHost")==="1";}catch(_){}setTimeout(()=>teamJoin(c,hst),300);}}
 
 render=function(){loadMap();styleUI();loadOv();_render();fuzeUI();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
