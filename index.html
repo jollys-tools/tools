@@ -199,6 +199,9 @@ summary{cursor:pointer;min-height:32px}
 .topbar .gerr:empty{display:none}
 @media(max-width:600px){.topbar{grid-template-columns:1fr!important}}
 html.embed .gline{flex:1}
+.tflash{position:absolute;inset:0;pointer-events:none;z-index:3}
+.tflash.on{animation:tflash 1.1s ease-out}
+@keyframes tflash{0%{background:rgba(255,30,30,.28);box-shadow:inset 0 0 60px 12px rgba(255,30,30,.55)}100%{background:rgba(255,30,30,0);box-shadow:inset 0 0 0 0 rgba(255,30,30,0)}}
 #mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 12px Barlow,sans-serif;padding:4px 10px;white-space:nowrap;max-width:none;z-index:2}
 @media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
 .trow{display:flex;gap:6px;align-items:center}.trow[hidden]{display:none}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
@@ -279,7 +282,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 <section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div class="wbarrow"><select id="wbar" aria-label="How full the B-TAK wind bar is (optional)" title="How full the white bar next to the B-TAK wind reading is. Optional: makes the wind speed more exact."><option value="">Wind bar: not set</option><option value="0">Wind bar 0%</option><option value="10">Wind bar 10%</option><option value="20">Wind bar 20%</option><option value="30">Wind bar 30%</option><option value="40">Wind bar 40%</option><option value="50">Wind bar 50%</option><option value="60">Wind bar 60%</option><option value="70">Wind bar 70%</option><option value="80">Wind bar 80%</option><option value="90">Wind bar 90%</option><option value="100">Wind bar 100%</option></select></div><div id="wq" hidden></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><div class="gline"><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div></div><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Click</b> the map to move the mortar. <b>Right-click</b> (or hold on a phone) sets the target.</div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Click your mortar, then right-click (or hold) the target."></canvas>
-    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div><div class="gb"><i>FLIGHT</i><b id="gbT">—</b></div><div class="gbx" id="gbX" hidden></div></div><div class="tbadge" id="tBadge" hidden></div></div>
+    <div class="tflash" id="tflash"></div><div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div><div class="gb"><i>FLIGHT</i><b id="gbT">—</b></div><div class="gbx" id="gbX" hidden></div></div><div class="tbadge" id="tBadge" hidden></div></div>
     <div class="mbtns">
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
@@ -1146,6 +1149,7 @@ function teamInputs(){
 }
 function teamApply(o){
   if(!o||typeof o!=="object")return;TEAM.applying=true;
+  const oldT=JSON.stringify((MP()||{}).t||null),oldRB=[S.R,S.B].join();
   try{
     for(const k of TKEYS)if(k in o)S[k]=o[k];
     if(MAPGEO[S.map]){S.mp[S.map]={m:o.p&&o.p.m||null,t:o.p&&o.p.t||null};MV.rings=null;if(Array.isArray(o.mk))S.mk[S.map]=o.mk.filter(m=>m&&MK[m.t]&&isFinite(m.u)&&isFinite(m.v)).slice(0,200);}
@@ -1153,6 +1157,7 @@ function teamApply(o){
     const p=MP();if(p&&p.m&&p.t&&MV.h){applyMap();for(const k of["add","lat","cn","ce","tc","tcLock"])if(k in o)S[k]=o[k];render();}
     TEAM.last=JSON.stringify(teamState());save();
     const g=$("gbox");g.classList.remove("flash");void g.offsetWidth;g.classList.add("flash");
+    if(JSON.stringify((MP()||{}).t||null)!==oldT||(!(MP()||{}).t&&[S.R,S.B].join()!==oldRB)){const fl=$("tflash");fl.classList.remove("on");void fl.offsetWidth;fl.classList.add("on");} // teammate changed the target
     TEAM.rx=Date.now();teamMsg("Live · update from teammate "+new Date().toLocaleTimeString(),"on");
   }finally{TEAM.applying=false;}
 }
