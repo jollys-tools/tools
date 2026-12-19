@@ -749,7 +749,7 @@ function applyMap(){
 }
 function tap(px,py){
   const p=MP();const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;
-  if(!MV.placing||!p.m){const first=!p.m;p.m=[u,v];MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}const g=MAPGEO[S.map],zs=Math.min(mc.width,mc.height)/(2600/g.size*MV.W);if(first&&MV.sc<zs)zoomTo(u,v,zs);}
+  if(!MV.placing||!p.m){if(p.m&&!tap.ok){askMove(()=>{tap.ok=true;try{tap(px,py)}finally{tap.ok=false}});return;}const first=!p.m;p.m=[u,v];MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}const g=MAPGEO[S.map],zs=Math.min(mc.width,mc.height)/(2600/g.size*MV.W);if(first&&MV.sc<zs)zoomTo(u,v,zs);}
   else{p.t=[u,v];S.cn=0;S.ce=0;S.add=0;S.lat=0;}
   applyMap();save();
 }
@@ -908,7 +908,7 @@ try{const v=localStorage.getItem("vmode");if(v&&v!=="off"){sel.value=v;mode=v;st
 })();
 
 /* ---- confirm before moving the mortar ---- */
-function askMove(yes){const d=$("mvAsk");if(EMBED){d.querySelector(".mvt").textContent="Move your position?";d.querySelector(".mvs").textContent="This will move you to the spot you clicked.";}d.hidden=false;const done=ok=>{d.hidden=true;document.removeEventListener("keydown",key,true);if(ok)yes();};
+function askMove(yes){const d=$("mvAsk");{const fe=document.fullscreenElement||document.webkitFullscreenElement;const host=fe||document.body;if(d.parentNode!==host)host.appendChild(d);}if(EMBED){d.querySelector(".mvt").textContent="Move your position?";d.querySelector(".mvs").textContent="This will move you to the spot you clicked.";}d.hidden=false;const done=ok=>{d.hidden=true;document.removeEventListener("keydown",key,true);if(ok)yes();};
   const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(false);}else if(e.key==="Enter"){e.preventDefault();e.stopPropagation();done(true);}};
   document.addEventListener("keydown",key,true);$("mvYes").onclick=()=>done(true);$("mvNo").onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false);};setTimeout(()=>$("mvNo").focus(),0);}
 
