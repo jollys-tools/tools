@@ -172,9 +172,9 @@ summary{cursor:pointer;min-height:32px}
 #mc{display:block;width:100%;height:min(calc(100vh - 290px),820px);min-height:380px;touch-action:none;cursor:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAbCAYAAACN1PRVAAAAfklEQVR4XmNkIA38x6KckVgjWIhVCAOfDhnA2Xx2F0jSzkSSagrBqGVUAaPBSBUwfIMRVNRgK4JoAsDFFXIRhA9gK55I0UtWnBFrATogyzJSC2AYoGucEV0XQcF/LFUM0WaQFYzkglHLqAJGg5EqYPgGI9G5H1aCYAlPos0AACLpFDS9zPqvAAAAAElFTkSuQmCC") 13 13,crosshair}
 .mtl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;max-width:calc(100% - 20px);z-index:2}
 .gbox{display:flex;background:rgba(14,14,14,.88);border:1px solid #3a3a3a;border-top:2px solid #f2c230;border-radius:6px;overflow:hidden;color:#fff}
-.gbox[hidden]{display:none}.gbox .gb[hidden]{display:none}.gbw{padding:6px 12px;font:700 13px Barlow,sans-serif;color:#ff6b6b;max-width:340px}.gbw[hidden]{display:none}
+.gbox[hidden]{display:none}.gbox{display:grid!important;grid-template-columns:repeat(4,auto);max-width:calc(100vw - 40px)}.gbox[hidden]{display:none!important}.gbw{grid-column:1/-1}.gbx{grid-column:1/-1;width:0;min-width:100%;border-top:1px solid #333;padding:3px 10px 4px;font:600 10px/1.35 Barlow,sans-serif;color:#bbb;letter-spacing:.02em}.gbox .gbx b{font:700 12px/1 "Saira Condensed",sans-serif;color:#f2c230;letter-spacing:.02em}.gbx[hidden]{display:none}.gbox .gb[hidden]{display:none}.gbw{padding:6px 12px;font:700 13px Barlow,sans-serif;color:#ff6b6b;max-width:340px}.gbw[hidden]{display:none}
 .gbox .gb{display:flex;flex-direction:column;align-items:flex-start;padding:4px 10px 5px;min-width:0}
-.gbox .gb+.gb{border-left:1px solid #333}
+.gbox .gb+.gb{border-left:1px solid #333}.gbox .gb{min-width:64px}
 .gbox i{font:700 10px Barlow,sans-serif;letter-spacing:.12em;font-style:normal;color:#f2c230}
 .gbox b{font:700 26px/1.05 "Saira Condensed",sans-serif;color:#fff;letter-spacing:.01em}
 .gbox em{white-space:nowrap;font:800 11px Barlow,sans-serif;font-style:normal;letter-spacing:.06em;padding:1px 6px;border-radius:4px;margin-top:2px;background:#333;color:#fff}
@@ -185,7 +185,7 @@ summary{cursor:pointer;min-height:32px}
 @media(max-width:600px){.gbox b{font-size:22px}}
 .cg .cgr[hidden]{display:none!important}.cgv{margin-bottom:2px!important}
 /* top bar: wind and typed coordinates, side by side, same size */
-.topbar .mstrip{grid-column:1/-1}
+.topbar .mstrip{display:none!important}
 .topbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch}
 .topbar>.tbw,.topbar>.tbg{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .topbar>.tbw>.csec{padding:8px 12px}
@@ -279,7 +279,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 <section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div class="wbarrow"><select id="wbar" aria-label="How full the B-TAK wind bar is (optional)" title="How full the white bar next to the B-TAK wind reading is. Optional: makes the wind speed more exact."><option value="">Wind bar: not set</option><option value="0">Wind bar 0%</option><option value="10">Wind bar 10%</option><option value="20">Wind bar 20%</option><option value="30">Wind bar 30%</option><option value="40">Wind bar 40%</option><option value="50">Wind bar 50%</option><option value="60">Wind bar 60%</option><option value="70">Wind bar 70%</option><option value="80">Wind bar 80%</option><option value="90">Wind bar 90%</option><option value="100">Wind bar 100%</option></select></div><div id="wq" hidden></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><div class="gline"><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div></div><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Click</b> the map to move the mortar. <b>Right-click</b> (or hold on a phone) sets the target.</div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Click your mortar, then right-click (or hold) the target."></canvas>
-    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div></div><div class="tbadge" id="tBadge" hidden></div></div>
+    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div><div class="gb"><i>FLIGHT</i><b id="gbT">—</b></div><div class="gbx" id="gbX" hidden></div></div><div class="tbadge" id="tBadge" hidden></div></div>
     <div class="mbtns">
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
@@ -860,12 +860,15 @@ function placeHint(){
 function gunBox(on,warn){
   const b=$("gbox"),w=$("gbW");w.hidden=!warn;w.textContent=warn||"";for(const c of b.querySelectorAll(".gb"))c.hidden=!!warn;
   if(EMBED){b.hidden=true;requestAnimationFrame(placeHint);return;}b.hidden=false;
-  if(!on&&!warn){$("gbB").textContent=$("gbS").textContent=$("gbC").textContent="—";$("gbSk").textContent=M_().scale?"SIGHT":"ELEVATION";const em=$("gbSc");em.textContent=M_().scale?"SCALE":"MIL";em.className="";requestAnimationFrame(placeHint);return;}if(warn){requestAnimationFrame(placeHint);return;}
+  if(!on||warn)$("gbX").hidden=true;
+  if(!on&&!warn){$("gbB").textContent=$("gbS").textContent=$("gbC").textContent=$("gbT").textContent="—";$("gbSk").textContent=M_().scale?"SIGHT":"ELEVATION";const em=$("gbSc");em.textContent=M_().scale?"SCALE":"MIL";em.className="";requestAnimationFrame(placeHint);return;}if(warn){requestAnimationFrame(placeHint);return;}
   const mil=$("oM").firstChild?$("oM").firstChild.textContent:"—",unit=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
   const sc=/^(RED|BLACK)/.exec(unit);
   $("gbB").textContent=W_aim()+"°";$("gbS").textContent=mil;
   $("gbSk").textContent=sc?"SIGHT":"ELEVATION";
-  const em=$("gbSc");em.textContent=sc?sc[1]+" SCALE":"MIL";$("gbC").textContent=$("oC").firstChild?$("oC").firstChild.textContent:"—";requestAnimationFrame(placeHint);em.className=sc?sc[1].toLowerCase():"";
+  const em=$("gbSc");em.textContent=sc?sc[1]+" SCALE":"MIL";$("gbC").textContent=$("oC").firstChild?$("oC").firstChild.textContent:"—";
+  {const ft=$("oT").textContent.trim();$("gbT").textContent=ft&&ft!=="—"?ft.replace(" s","")+"s":"—";}
+  {const x=$("gbX"),D=window.DISP;x.hidden=!D;if(D){x.innerHTML=`SPREAD <b>±${Math.round(D.a)} × ±${Math.round(D.b)} m</b> long × wide`+(D.heat!=null?` · BARREL HEAT <b>${Math.round(D.heat)}%</b>`:` · hot barrel up to ±${Math.round(D.ah)} × ±${Math.round(D.bh)} m · ×1.5 for 8 s after setting up`);}}requestAnimationFrame(placeHint);em.className=sc?sc[1].toLowerCase():"";
 }
 function W_aim(){const m=$("oD").textContent.match(/\((\d+(\.\d)?)°\)/);if(m)return m[1];const g=geometry();return g?g.B.toFixed(1):(S.B==null?"—":S.B.toFixed(1));}
 const _render=render;
