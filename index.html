@@ -997,13 +997,14 @@ const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","c
 const topic=()=>"bellum-mortar-"+TEAM.code.toLowerCase();
 function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;return o;}
 function teamMsg(t,c){const m=$("tMsg");m.textContent=t;m.className="tmsg"+(c?" "+c:"");teamBadge();}
-function teamBadge(){const b=$("tBadge");b.hidden=!TEAM.code;if(!TEAM.code)return;const st=TEAM.err?"OFFLINE":TEAM.conn?"LIVE":"CONNECTING…";b.textContent="TEAM "+TEAM.code+" · "+st+(TEAM.conn&&TEAM.rx?" · teammate "+Math.max(0,Math.round((Date.now()-TEAM.rx)/1000))+"s ago":"");b.className="tbadge"+(TEAM.conn&&!TEAM.err?"":" off");}
+function teamName(){if(TEAM.host&&typeof myName==="function"&&myName())return myName().toUpperCase();if(TEAM.name)return TEAM.name.toUpperCase();if(typeof ONL==="object")for(const k in ONL)if(ONL[k].c===TEAM.code)return ONL[k].n.toUpperCase();return TEAM.code;}
+function teamBadge(){const b=$("tBadge");b.hidden=!TEAM.code;if(!TEAM.code)return;const st=TEAM.err?"OFFLINE":TEAM.conn?"LIVE":"CONNECTING…";b.textContent="TEAM "+teamName()+" · "+st+(TEAM.conn&&TEAM.rx?" · teammate "+Math.max(0,Math.round((Date.now()-TEAM.rx)/1000))+"s ago":"");b.className="tbadge"+(TEAM.conn&&!TEAM.err?"":" off");}
 setInterval(()=>{if(TEAM.code&&TEAM.rx)teamBadge();},5000);
 function teamUI(){const on=!!TEAM.code;$("tNew").hidden=on;$("tJoin").hidden=on;$("tLeave").hidden=!on;$("tCopy").hidden=!on;$("tCode").readOnly=on;if(on)$("tCode").value=TEAM.code;}
 function teamPush(){
   if(!TEAM.code||TEAM.applying||TEAM.wait)return;clearTimeout(TEAM.tm);
   TEAM.tm=setTimeout(()=>{const st=teamState(),js=JSON.stringify(st);if(js===TEAM.last)return;TEAM.last=js;
-    fetch(RELAY+"/"+topic(),{method:"POST",body:JSON.stringify({f:TEAM.me,s:st})}).then(r=>{
+    fetch(RELAY+"/"+topic(),{method:"POST",body:JSON.stringify({f:TEAM.me,s:st,n:TEAM.host&&myName()?myName():undefined})}).then(r=>{
       if(r.ok)teamMsg("Live · sent "+new Date().toLocaleTimeString(),"on");else teamMsg(r.status===429?"The relay says too many updates. Wait a few seconds, then change it again.":"Send failed ("+r.status+")","err");})
     .catch(()=>teamMsg("Can't reach the team relay (ntfy.envs.net). Check the connection.","err"));},350);
 }
@@ -1023,12 +1024,12 @@ function teamApply(o){
     TEAM.rx=Date.now();teamMsg("Live · update from teammate "+new Date().toLocaleTimeString(),"on");
   }finally{TEAM.applying=false;}
 }
-function teamRecv(d){try{const j=JSON.parse(d);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message);if(m.f===TEAM.me)return;
+function teamRecv(d){try{const j=JSON.parse(d);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message);if(m.f===TEAM.me)return;if(typeof m.n==="string"&&m.n)TEAM.name=m.n.slice(0,20);
   if(!MV.h&&MAPGEO[m.s&&m.s.map]&&m.s.map===S.map){setTimeout(()=>teamRecv(d),400);return;} // wait for the height map
   teamApply(m.s);}catch(_){}}
 function teamJoin(code,host){
   teamLeave(true);code=(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4){teamMsg("Type the team code first (4–8 letters or numbers).","err");return;}
-  TEAM.code=code;TEAM.host=!!host;TEAM.last=host?"":JSON.stringify(teamState());TEAM.wait=!host;teamUI();if(typeof lobUI==="function")lobUI();
+  TEAM.code=code;TEAM.host=!!host;TEAM.name="";TEAM.last=host?"":JSON.stringify(teamState());TEAM.wait=!host;teamUI();if(typeof lobUI==="function")lobUI();
   teamMsg(host?"Team "+code+" started. Your teammate types "+code+" and presses Join.":"Joining "+code+"…","on");
   const es=new EventSource(RELAY+"/"+topic()+"/sse");TEAM.es=es;
   TEAM.conn=false;TEAM.err=false;TEAM.rx=0;
