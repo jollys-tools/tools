@@ -284,6 +284,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
       <button id="mClrM" type="button"><span class="lg">Clear </span>mortar ✕</button>
+      <button id="mClrK" type="button" hidden title="Remove every marker on this map">Markers ✕</button>
       <button id="mZin" type="button" aria-label="Zoom in">+</button>
       <button id="mZout" type="button" aria-label="Zoom out">−</button>
       <button id="mFit" type="button">Whole map</button>
@@ -660,6 +661,7 @@ function draw(){
    for(let n=(st-n0)%st;n<=g.size;n+=st){const y=MV.oy+(g.size-n)*mpp;if(y<60*d||y>h-10*d)continue;const lab=pad5(g.on+n).slice(0,st===100?3:2);mx.fillText(lab,6*d,y-3*d);}
   }
   mx.restore();
+  drawMarkers(w,h,d);
   // named places (located by the user's screenshots, matched against the map image)
   const pl=PLACES[S.map];
   if(pl&&mpp>=0.6*d){mx.font=`700 ${11*d}px Barlow,sans-serif`;mx.textAlign="left";mx.textBaseline="middle";
@@ -724,6 +726,7 @@ function draw(){
   // scale bar
   if(w/d>=600){const sb=[50,100,200,500,1000,2000].find(m=>m*mpp>70*d)||2000,by=h;mx.fillStyle="rgba(0,0,0,.55)";mx.fillRect(8*d,by-30*d,sb*mpp+50*d,22*d);
   mx.fillStyle="#fff";mx.fillRect(14*d,by-17*d,sb*mpp,4*d);mx.font=`600 ${12*d}px Barlow,sans-serif`;mx.textAlign="left";mx.fillText(sb+" m",20*d+sb*mpp,by-12*d);}
+  drawRadial();mkClearUI();
 }
 // Sharp detail: full-resolution map tiles (1024 px each), loaded only for the part in view once zoomed in past the overview image.
 function drawTiles(w,h){
@@ -761,7 +764,7 @@ let raf=0;function redraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();
 
 function hint(){
   const p=MP();if(!p)return;const who=EMBED?"YOU":"MORTAR";
-  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · Right-click = TARGET`);
+  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(EMBED?(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · Right-click = TARGET`):matchMedia("(pointer:coarse)").matches?`Tap = ${who} · Hold = MARKERS`:`Click = ${who} · Right-click = TARGET · Hold = MARKERS`);
   $("mvMortar").setAttribute("aria-pressed",MV.placing);requestAnimationFrame(placeHint);
 }
 // push map picks into the calculator inputs
@@ -781,29 +784,151 @@ function tap(px,py){
   else{p.t=[u,v];S.cn=0;S.ce=0;S.add=0;S.lat=0;}
   applyMap();save();
 }
-// pointer handling: drag pans, pinch zooms, short tap places
-mc.addEventListener("pointerdown",e=>{MV.pt=e.pointerType;mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
-  if(MV.ptr.size===2){const[a,b]=[...MV.ptr.values()];MV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),sc:MV.sc};}});
+// ---------- Map markers (B-TAK style) ----------
+// From the game files: DA_MarkerPermissions (what a squad / platoon leader may place), DA_MapMarker_* (names, short
+// names, categories, tints, report duration 420 s), DA_MarkerCategory_* and IMC_PhoneMap (binds: LMB confirm,
+// MMB quick delete, Delete, Z undo, BackSpace cancel, T timestamps). Wheel layout and look follow the B-TAK.
+const MK={
+  move:{n:"Move",cat:"ord"},fb:{n:"Fire Base",s:"FB",cat:"ord"},def:{n:"Defend",cat:"ord"},bp:{n:"Battle Position",s:"BP",cat:"ord"},atk:{n:"Attack",cat:"ord"},
+  poi:{n:"Point of Interest",cat:"poi"},
+  trp:{n:"Target Reference Point",s:"TRP",cat:"blu"},fr:{n:"Friendly",cat:"blu",rep:1},
+  tgt:{n:"Enemy Cache",s:"TGT",cat:"red"},obj:{n:"Enemy Objective",s:"OBJ",cat:"red"},en:{n:"Infantry",cat:"red",rep:1}};
+const REP_S=420; // DA_MapMarker_NATO_Report_*: DefaultDurationSeconds
+// wheel quadrants, clockwise from top-left (canvas angles: 0 = east, clockwise)
+const WQ=[{c:"ord",a0:180,col:"#4aa8ff",items:["atk","bp","def","fb","move"],icon:"qord"},
+          {c:"poi",a0:270,col:"#e9d44a",items:["poi"],icon:"poi"},
+          {c:"red",a0:0,col:"#ff5a4a",items:["tgt","obj","en"],icon:"qred"},
+          {c:"blu",a0:90,col:"#4aa8ff",items:["fr","trp"],icon:"qblu"}];
+const ORANGE="#FDBB2F"; // DA_MapMarker_Order_*: Tint
+S.mk=S.mk&&typeof S.mk==="object"?S.mk:{};S.mkTs=S.mkTs!==false;
+function MKL(){if(!MAPGEO[S.map])return null;return S.mk[S.map]||(S.mk[S.map]=[]);}
+function mkPrune(){const L=MKL();if(!L)return;const now=Date.now();for(let i=L.length-1;i>=0;i--){const m=L[i];if(MK[m.t]&&MK[m.t].rep&&now-m.ts>REP_S*1000)L.splice(i,1);}}
+setInterval(()=>{const L=MKL();if(L&&L.length){const n=L.length;mkPrune();if(L.length!==n)save();redraw();}},15000);
+
+// ---- icons (d = device pixel ratio, s = size scale) ----
+function dia(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();}
+function quatre(c,x,y,r){c.beginPath();const q=r*.5;for(const[a,b]of[[0,-q],[q,0],[0,q],[-q,0]])c.moveTo(x+a+q*.95,y+b),c.arc(x+a,y+b,q*.95,0,7);}
+function glyph(c,t,x,y,r,col,d){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.6*d;c.lineJoin="round";c.lineCap="round";
+  if(t==="move"){for(const o of[-.28,.12]){c.beginPath();c.moveTo(x-r*.34,y+o*r-r*.1);c.lineTo(x,y+o*r+r*.22);c.lineTo(x+r*.34,y+o*r-r*.1);c.stroke();}}
+  else if(t==="def"){c.beginPath();c.moveTo(x,y-r*.42);c.lineTo(x+r*.36,y-r*.28);c.lineTo(x+r*.3,y+r*.12);c.quadraticCurveTo(x+r*.18,y+r*.36,x,y+r*.46);c.quadraticCurveTo(x-r*.18,y+r*.36,x-r*.3,y+r*.12);c.lineTo(x-r*.36,y-r*.28);c.closePath();c.stroke();
+    c.beginPath();c.moveTo(x,y-r*.2);c.lineTo(x,y+r*.22);c.stroke();}
+  else if(t==="atk"){c.beginPath();c.moveTo(x,y-r*.5);c.lineTo(x,y+r*.5);c.moveTo(x-r*.26,y-r*.14);c.lineTo(x+r*.26,y-r*.14);c.stroke();c.beginPath();c.moveTo(x,y-r*.5);c.lineTo(x-r*.08,y-r*.3);c.lineTo(x+r*.08,y-r*.3);c.closePath();c.fill();}
+  else{c.font=`800 ${Math.round(r*.62)}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(MK[t].s||"",x,y+1*d);}
+}
+// menu = true: the icon as it shows in the wheel
+function mkIcon(c,t,x,y,s,d,menu){
+  const r=s*d;c.save();
+  const cat=t[0]==="q"?null:MK[t].cat;
+  if(t==="qord"){c.lineWidth=2*d;c.strokeStyle="#4aa8ff";dia(c,x,y,r*.7);c.stroke();}
+  else if(t==="qblu"){c.fillStyle="#3d8ee8";c.strokeStyle="#8cc6ff";c.lineWidth=1.5*d;c.fillRect(x-r*.85,y-r*.55,r*1.7,r*1.1);c.strokeRect(x-r*.85,y-r*.55,r*1.7,r*1.1);}
+  else if(t==="qred"){c.fillStyle="#e8463b";c.strokeStyle="#ff8a7a";c.lineWidth=1.5*d;dia(c,x,y,r*.75);c.fill();c.stroke();}
+  else if(t==="poi"){c.fillStyle="#e3d23a";c.strokeStyle="#8a7b10";c.lineWidth=1*d;quatre(c,x,y,r*.9);c.fill();c.stroke();}
+  else if(cat==="ord"){const col=menu?"#7fc8ff":ORANGE;c.fillStyle=menu?"rgba(20,30,40,.55)":"rgba(20,16,8,.6)";c.strokeStyle=col;c.lineWidth=1.8*d;dia(c,x,y,r*.75);c.fill();c.stroke();glyph(c,t,x,y,r,col,d);}
+  else if(t==="trp"){c.fillStyle=menu?"rgba(20,30,40,.55)":"rgba(235,245,255,.92)";c.strokeStyle="#4aa8ff";c.lineWidth=1.8*d;dia(c,x,y,r*.75);c.fill();c.stroke();c.fillStyle=menu?"#bfe3ff":"#1f6fc4";c.font=`800 ${Math.round(r*.42)}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText("TRP",x,y+1*d);}
+  else if(t==="fr"){const w=r*1.2,h=r*.8;c.fillStyle=menu?"#3d8ee8":"#bfe9f5";c.strokeStyle=menu?"#8cc6ff":"#1c2a33";c.lineWidth=1.6*d;c.fillRect(x-w,y-h,2*w,2*h);c.strokeRect(x-w,y-h,2*w,2*h);
+    c.beginPath();c.moveTo(x-w,y-h);c.lineTo(x+w,y+h);c.moveTo(x+w,y-h);c.lineTo(x-w,y+h);c.stroke();}
+  else if(t==="tgt"||t==="obj"){c.fillStyle="#141414";c.strokeStyle="#ff3b30";c.lineWidth=2.2*d;dia(c,x,y,r);c.fill();c.stroke();if(!menu){c.strokeStyle="rgba(0,0,0,.7)";c.lineWidth=1*d;dia(c,x,y,r+2*d);c.stroke();}
+    c.fillStyle="#ff3b30";c.font=`900 ${Math.round(r*.62)}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(MK[t].s,x,y+1*d);}
+  else if(t==="en"){c.fillStyle="#ff4d3d";c.strokeStyle="#7a1410";c.lineWidth=1.6*d;dia(c,x,y,r);c.fill();c.stroke();c.beginPath();c.moveTo(x-r/2,y-r/2);c.lineTo(x+r/2,y+r/2);c.moveTo(x+r/2,y-r/2);c.lineTo(x-r/2,y+r/2);c.stroke();}
+  c.restore();
+}
+const MSZ={move:15,fb:15,def:15,bp:15,atk:15,poi:14,trp:17,fr:16,tgt:22,obj:22,en:18};
+function drawMarkers(w,h,d){
+  const L=MKL();if(!L||!L.length)return;const now=Date.now();
+  for(const m of L){if(!MK[m.t])continue;const[x,y]=toPx(m.u,m.v);if(x<-60*d||y<-60*d||x>w+60*d||y>h+60*d)continue;
+    mkIcon(mx,m.t,x,y,MSZ[m.t],d,false);
+    if(MV.mkHover===m){mx.strokeStyle="#fff";mx.lineWidth=1.5*d;mx.setLineDash([4*d,3*d]);mx.beginPath();mx.arc(x,y,(MSZ[m.t]+7)*d,0,7);mx.stroke();mx.setLineDash([]);}
+    if(S.mkTs&&(MK[m.t].rep||m.t==="tgt"||m.t==="obj")){const mins=Math.max(0,Math.floor((now-m.ts)/60000));const tx=mins<1?"now":mins+" min";
+      mx.font=`700 ${11*d}px Barlow,sans-serif`;mx.textAlign="left";mx.textBaseline="middle";const tw=mx.measureText(tx).width+8*d,lx=x+(MSZ[m.t]+6)*d;
+      mx.fillStyle="rgba(30,30,30,.75)";mx.fillRect(lx,y-8*d,tw,16*d);mx.fillStyle="#fff";mx.fillText(tx,lx+4*d,y+1*d);}
+  }
+  mx.textBaseline="alphabetic";
+}
+// ---- the wheel ----
+function radGeom(){const d=window.devicePixelRatio||1;return{d,r0:22*d,r1:92*d,r2:150*d};}
+function radPick(px,py){
+  const R=MV.rad,{r0,r1,r2}=radGeom(),dx=px-R.x,dy=py-R.y,dist=Math.hypot(dx,dy);
+  if(dist<r0)return{q:-1,s:-1};
+  let a=Math.atan2(dy,dx)*180/Math.PI;if(a<0)a+=360;
+  const qi=WQ.findIndex(q=>{const rel=(a-q.a0+360)%360;return rel<90;});
+  if(dist<=r1)return{q:qi,s:-1};
+  const q=WQ[qi],n=q.items.length,rel=(a-q.a0+360)%360;
+  if(dist>r2+30*radGeom().d)return{q:qi,s:-1};
+  return{q:qi,s:Math.min(n-1,Math.floor(rel/(90/n)))};
+}
+function drawRadial(){
+  const R=MV.rad;if(!R)return;const{d,r0,r1,r2}=radGeom(),c=mx;c.save();
+  const D2=Math.PI/180;
+  // sub ring for the hovered quadrant
+  if(R.q>=0&&WQ[R.q].items.length>1){const q=WQ[R.q],n=q.items.length,span=90/n;
+    for(let i=0;i<n;i++){const a0=(q.a0+i*span)*D2,a1=(q.a0+(i+1)*span)*D2,gap=1.2*D2;
+      c.beginPath();c.arc(R.x,R.y,r2,a0+gap,a1-gap);c.arc(R.x,R.y,r1+3*d,a1-gap,a0+gap,true);c.closePath();
+      c.fillStyle=R.s===i?"rgba(214,128,40,.85)":"rgba(32,30,28,.86)";c.fill();
+      const am=(a0+a1)/2,rm=(r1+r2)/2+2*d;mkIcon(c,q.items[i],R.x+Math.cos(am)*rm,R.y+Math.sin(am)*rm,13,d,true);}
+  }
+  // main ring
+  for(let i=0;i<4;i++){const q=WQ[i],a0=q.a0*D2,a1=(q.a0+90)*D2;
+    c.beginPath();c.arc(R.x,R.y,r1,a0,a1);c.arc(R.x,R.y,r0,a1,a0,true);c.closePath();
+    c.fillStyle=R.q===i?"rgba(214,128,40,.82)":"rgba(36,33,30,.86)";c.fill();
+    c.strokeStyle=R.q===i?"#ffb347":q.col;c.lineWidth=3*d;c.beginPath();c.arc(R.x,R.y,r1,a0+.01,a1-.01);c.stroke();
+    const am=(a0+a1)/2,rm=(r0+r1)/2+4*d;mkIcon(c,q.icon,R.x+Math.cos(am)*rm,R.y+Math.sin(am)*rm,16,d,true);}
+  c.strokeStyle="#d8cfb8";c.lineWidth=2.5*d;
+  for(const a of[0,90,180,270]){c.beginPath();c.moveTo(R.x+Math.cos(a*D2)*r0,R.y+Math.sin(a*D2)*r0);c.lineTo(R.x+Math.cos(a*D2)*r1,R.y+Math.sin(a*D2)*r1);c.stroke();}
+  c.beginPath();c.arc(R.x,R.y,r0,0,7);c.fillStyle="rgba(36,33,30,.9)";c.fill();c.stroke();
+  c.beginPath();c.arc(R.x,R.y,3*d,0,7);c.strokeStyle="#d8cfb8";c.lineWidth=1.5*d;c.stroke();
+  // name of what release will place
+  const it=R.q>=0?(R.s>=0?WQ[R.q].items[R.s]:WQ[R.q].items.length===1?WQ[R.q].items[0]:null):null;
+  if(it){c.font=`700 ${12*d}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";const t=MK[it].n,tw=c.measureText(t).width+12*d;
+    const ly=R.y+r2+40*d>mc.height-110*d?R.y-r2-30*d:R.y+r2+10*d;c.fillStyle="rgba(0,0,0,.8)";c.fillRect(R.x-tw/2,ly,tw,20*d);c.fillStyle="#fff";c.fillText(t,R.x,ly+10*d);}
+  c.restore();
+}
+function radOpen(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return false;MV.rad={x:px,y:py,u,v,q:-1,s:-1};if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}redraw();return true;}
+function radMove(px,py){if(!MV.rad)return;const p=radPick(px,py);if(p.q!==MV.rad.q||p.s!==MV.rad.s){MV.rad.q=p.q;MV.rad.s=p.s;redraw();}}
+function radClose(commit){const R=MV.rad;MV.rad=null;if(commit&&R&&R.q>=0){const q=WQ[R.q];const t=R.s>=0?q.items[R.s]:q.items.length===1?q.items[0]:null;
+    if(t){const L=MKL();L.push({id:Math.random().toString(36).slice(2,9),t,u:R.u,v:R.v,ts:Date.now(),by:TEAM.me});MV.mkLast.push(L[L.length-1].id);save();}}
+  redraw();}
+MV.mkLast=[];
+function mkAt(px,py){const L=MKL();if(!L)return null;const d=window.devicePixelRatio||1;let best=null,bd=1e9;
+  for(const m of L){const[x,y]=toPx(m.u,m.v),dd=Math.hypot(x-px,y-py);if(dd<(MSZ[m.t]+6)*d&&dd<bd){bd=dd;best=m;}}return best;}
+function mkDel(m){const L=MKL();if(!L||!m)return;const i=L.indexOf(m);if(i>=0){L.splice(i,1);if(MV.mkHover===m)MV.mkHover=null;save();redraw();}}
+function mkUndo(){const L=MKL();if(!L)return;while(MV.mkLast.length){const id=MV.mkLast.pop(),i=L.findIndex(m=>m.id===id);if(i>=0){L.splice(i,1);save();redraw();return;}}}
+function mkClearUI(){const b=$("mClrK");if(b){const L=MKL();b.hidden=!(L&&L.length);}}
+
+// pointer handling: drag pans, pinch zooms, short tap places; hold opens the marker wheel
+mc.addEventListener("pointerdown",e=>{MV.pt=e.pointerType;if(e.button===1)e.preventDefault();mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
+  clearTimeout(MV.holdT);if(MV.ptr.size===1&&(e.button===0||e.pointerType!=="mouse")&&!EMBED){const d=window.devicePixelRatio||1,x0=e.offsetX*d,y0=e.offsetY*d;MV.holdT=setTimeout(()=>{if(MV.ptr.size===1&&MV.moved<8*d)radOpen(x0,y0);},350);}
+  if(MV.ptr.size===2){clearTimeout(MV.holdT);if(MV.rad)radClose(false);const[a,b]=[...MV.ptr.values()];MV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),sc:MV.sc};}});
 mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const d=window.devicePixelRatio||1;MV.hover=toUV(e.offsetX*d,e.offsetY*d);updCG();}
 
+  if(e.pointerType==="mouse"&&MV.img&&!MV.rad){const d=window.devicePixelRatio||1,h=mkAt(e.offsetX*d,e.offsetY*d);if(h!==MV.mkHover){MV.mkHover=h;redraw();}}
   if(!MV.ptr.has(e.pointerId)||!MV.img)return;const d=window.devicePixelRatio||1;
+  if(MV.rad){MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);radMove(e.offsetX*d,e.offsetY*d);return;}
   const prev=MV.ptr.get(e.pointerId),cur=[e.offsetX,e.offsetY];MV.ptr.set(e.pointerId,cur);
+  if(MV.moved>=8*d)clearTimeout(MV.holdT);
   if(MV.ptr.size===1){const dx=(cur[0]-prev[0])*d,dy=(cur[1]-prev[1])*d;MV.ox+=dx;MV.oy+=dy;MV.moved+=Math.abs(dx)+Math.abs(dy);redraw();}
   else if(MV.ptr.size===2&&MV.pinch){const[a,b]=[...MV.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cx=(a[0]+b[0])/2*d,cy=(a[1]+b[1])/2*d;zoomAt(cx,cy,MV.pinch.sc*nd/MV.pinch.d/MV.sc);MV.moved=999;}
 });
-const up=e=>{if(!MV.ptr.has(e.pointerId))return;if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
+const up=e=>{clearTimeout(MV.holdT);if(!MV.ptr.has(e.pointerId))return;if(MV.rad){radClose(true);MV.ptr.delete(e.pointerId);MV.pinch=null;return;}if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);else if(e.button===1&&MV.moved<8*dd)mkDel(mkAt(e.offsetX*dd,e.offsetY*dd));MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
   const dt=performance.now()-MV.t0;
-  if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(dt<2000&&e.pointerType!=="mouse")placeTargetAt(e.offsetX*d,e.offsetY*d);}
+  if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(EMBED&&dt<2000&&e.pointerType!=="mouse")placeTargetAt(e.offsetX*d,e.offsetY*d);}
   MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=null;};
 function placeMortarAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();if(p.m&&!placeMortarAt.ok){askMove(()=>{placeMortarAt.ok=true;try{placeMortarAt(px,py)}finally{placeMortarAt.ok=false}});return;}p.m=[u,v];MV.placing=false;MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 function placeTargetAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();p.t=[u,v];S.cn=0;S.ce=0;S.add=0;S.lat=0;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 mc.addEventListener("contextmenu",e=>e.preventDefault()); // right-click target is set on release (pointerup), and only if the mouse did not drag
-mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{MV.ptr.delete(e.pointerId);MV.pinch=null;});
+mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{clearTimeout(MV.holdT);if(MV.rad)radClose(false);MV.ptr.delete(e.pointerId);MV.pinch=null;});
+mc.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(!MAPGEO[S.map])return;
+  if((e.key==="Backspace"||e.key==="Escape")&&MV.rad){e.preventDefault();radClose(false);}
+  else if((e.key==="z"||e.key==="Z")&&!e.ctrlKey&&!e.metaKey){mkUndo();}
+  else if(e.key==="Delete"&&MV.mkHover){mkDel(MV.mkHover);}
+  else if(e.key==="t"||e.key==="T"){S.mkTs=!S.mkTs;save();redraw();}});
 function zoomAt(cx,cy,f){if(!MV.img)return;const W=MV.W,min=Math.min(mc.width,mc.height)/W*.9,max=1.6*(stOf()!=="sat"?MAPGEO[S.map].n*1.25:MAPGEO[S.map].noL0?MAPGEO[S.map].n*2:MAPGEO[S.map].n0)*1024/MV.W;
   const ns=Math.min(max,Math.max(min,MV.sc*f));f=ns/MV.sc;MV.ox=cx-(cx-MV.ox)*f;MV.oy=cy-(cy-MV.oy)*f;MV.sc=ns;redraw();}
 mc.addEventListener("wheel",e=>{e.preventDefault();const d=window.devicePixelRatio||1;zoomAt(e.offsetX*d,e.offsetY*d,Math.exp(-e.deltaY*.0015));},{passive:false});
 $("mvMortar").addEventListener("click",()=>{MV.placing=!MV.placing;hint();});
+$("mClrK").addEventListener("click",()=>{if(MAPGEO[S.map]){S.mk[S.map]=[];MV.mkLast=[];save();redraw();}});
 if(!S.style)S.style="sat";$("mstyle").value=S.style;
 function styleUI(){const g=MAPGEO[S.map];const o=g&&g.img==="TrainingLevel";for(const op of $("mstyle").options)op.disabled=o&&op.value!=="sat";$("mstyle").value=o?"sat":S.style;$("mstyle").title=o?"The Training Area has only the satellite map":"";}
 $("mstyle").addEventListener("change",e=>{S.style=e.target.value;save();loadOv();redraw();});
@@ -998,7 +1123,7 @@ const TEAM={code:null,es:null,me:Math.random().toString(36).slice(2,10),last:"",
 const RELAY=(new URLSearchParams(location.search).get("relay")||"https://ntfy.envs.net").replace(/\/$/,"");
 const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","ce","tc","tcLock","tbl"];
 const topic=()=>"bellum-mortar-"+TEAM.code.toLowerCase();
-function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;return o;}
+function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;o.mk=MKL()||[];return o;}
 function teamMsg(t,c){const m=$("tMsg");m.textContent=t;m.className="tmsg"+(c?" "+c:"");teamBadge();}
 function teamName(){if(TEAM.host&&typeof myName==="function"&&myName())return myName().toUpperCase();if(TEAM.name)return TEAM.name.toUpperCase();if(typeof ONL==="object")for(const k in ONL)if(ONL[k].c===TEAM.code)return ONL[k].n.toUpperCase();return TEAM.code;}
 function teamBadge(){const b=$("tBadge");b.hidden=!TEAM.code;if(!TEAM.code)return;const st=TEAM.err?"OFFLINE":TEAM.conn?"LIVE":"CONNECTING…";b.textContent="TEAM "+teamName()+" · "+st+(TEAM.conn&&TEAM.rx?" · teammate "+Math.max(0,Math.round((Date.now()-TEAM.rx)/1000))+"s ago":"");b.className="tbadge"+(TEAM.conn&&!TEAM.err?"":" off");}
@@ -1019,7 +1144,7 @@ function teamApply(o){
   if(!o||typeof o!=="object")return;TEAM.applying=true;
   try{
     for(const k of TKEYS)if(k in o)S[k]=o[k];
-    if(MAPGEO[S.map]){S.mp[S.map]={m:o.p&&o.p.m||null,t:o.p&&o.p.t||null};MV.rings=null;}
+    if(MAPGEO[S.map]){S.mp[S.map]={m:o.p&&o.p.m||null,t:o.p&&o.p.t||null};MV.rings=null;if(Array.isArray(o.mk))S.mk[S.map]=o.mk.filter(m=>m&&MK[m.t]&&isFinite(m.u)&&isFinite(m.v)).slice(0,200);}
     teamInputs();render();
     const p=MP();if(p&&p.m&&p.t&&MV.h){applyMap();for(const k of["add","lat","cn","ce","tc","tcLock"])if(k in o)S[k]=o[k];render();}
     TEAM.last=JSON.stringify(teamState());save();
