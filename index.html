@@ -201,10 +201,10 @@ summary{cursor:pointer;min-height:32px}
 html.embed .gline{flex:1}
 #mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 12px Barlow,sans-serif;padding:4px 10px;white-space:nowrap;max-width:none;z-index:2}
 @media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
-.trow{display:flex;gap:6px;align-items:center}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
+.trow{display:flex;gap:6px;align-items:center}.trow[hidden]{display:none}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
 .trow .tb{min-height:36px;padding:0 10px;font:600 14px Barlow,sans-serif;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 .tnr,.tol{margin-bottom:6px}.tnr input{text-transform:none;letter-spacing:.02em;font:600 15px Barlow,sans-serif}.tol select{flex:1;min-width:0;min-height:36px;font:600 14px Barlow,sans-serif;background:#000;color:#fff;border:1px solid #555;border-radius:8px;padding:0 6px}.tol[hidden]{display:none}
-.tmsg{margin-top:4px;font:500 12px/1.35 Barlow,sans-serif;color:#9a9a9a}.tmsg.on{color:#7fe08a}.tmsg.err{color:#ff8a8a}
+.tmsg{margin-top:4px;font:500 12px/1.35 Barlow,sans-serif;color:#9a9a9a}.tmsg.on{color:#7fe08a}.tmsg.err{color:#ff8a8a;display:block;border:0;padding:0;margin:4px 0 0;font-weight:500}
 .tbadge{background:#0d3d17;color:#b9f5c2;border:1px solid #2e8a42;font:700 13px Barlow,sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:8px}.tbadge.off{background:#3d0d0d;color:#ffb9b9;border-color:#8a2e2e}
 .gbox.flash{animation:gflash 1.2s ease-out}@keyframes gflash{0%{box-shadow:0 0 0 5px rgba(242,194,48,.6)}100%{box-shadow:0 0 0 0 rgba(242,194,48,0)}}
 .mhint{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.72);color:#fff;font:600 16px Barlow,sans-serif;padding:8px 12px;border-radius:10px;pointer-events:none;max-width:calc(100% - 80px)}
@@ -1074,13 +1074,17 @@ $("tOnline").addEventListener("change",e=>{const c=e.target.value;if(!c)return;e
 try{$("tName").value=localStorage.getItem("bellumName")||"";}catch(_){}
 $("tName").addEventListener("change",()=>{try{localStorage.setItem("bellumName",myName());}catch(_){}if(TEAM.host)startAnnounce();});
 addEventListener("pagehide",()=>{if(TEAM.host&&TEAM.code)lobPost({bye:1,c:TEAM.code},true);});
-lobStart();
+if(BUNDLE){ // Claude-hosted copy: its page rules block every outside connection, so the relay can't be reached here
+  for(const r of $("tsec").querySelectorAll(".trow"))r.hidden=true;
+  const m=$("tMsg");m.className="tmsg err";m.textContent="The team link can't run inside Claude: Claude pages block outside connections. Both of you open the GitHub site (or the Windows app) for it: ";
+  const a=document.createElement("a");a.href="https://jollys-tools.github.io/tools/";a.textContent="jollys-tools.github.io/tools";a.target="_blank";a.rel="noopener";a.style.color="#f2c230";m.appendChild(a);
+}else lobStart();
 $("tNew").addEventListener("click",()=>{const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";const r=crypto.getRandomValues(new Uint8Array(6));for(const x of r)c+=A[x%A.length];teamJoin(c,true);});
 $("tJoin").addEventListener("click",()=>teamJoin($("tCode").value,false));
 $("tCode").addEventListener("keydown",e=>{if(e.key==="Enter"&&!TEAM.code)teamJoin($("tCode").value,false);});
 $("tLeave").addEventListener("click",()=>teamLeave());
 $("tCopy").addEventListener("click",()=>{const u=location.href.split("#")[0]+"#team="+TEAM.code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>teamMsg("Link copied. Send it to your teammate.","on"),()=>teamMsg("Join link: "+u,"on"));});
-if(!EMBED){const h=/team=([A-Za-z0-9]{4,8})/.exec(location.hash);let c=h&&h[1];if(!c)try{c=localStorage.getItem("bellumTeam");}catch(_){}if(c){let hst=false;try{hst=!h&&localStorage.getItem("bellumTeamHost")==="1";}catch(_){}setTimeout(()=>teamJoin(c,hst),300);}}
+if(!EMBED&&!BUNDLE){const h=/team=([A-Za-z0-9]{4,8})/.exec(location.hash);let c=h&&h[1];if(!c)try{c=localStorage.getItem("bellumTeam");}catch(_){}if(c){let hst=false;try{hst=!h&&localStorage.getItem("bellumTeamHost")==="1";}catch(_){}setTimeout(()=>teamJoin(c,hst),300);}}
 
 render=function(){loadMap();styleUI();loadOv();_render();fuzeUI();if(MAPGEO[S.map]){updStrip();hint();redraw();updCG();}};
 
