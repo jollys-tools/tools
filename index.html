@@ -184,7 +184,7 @@ summary{cursor:pointer;min-height:32px}
 .mapwrap:fullscreen #mc,.mapwrap.fs #mc{height:100%;min-height:0;max-height:none}
 @media(max-width:600px){.gbox b{font-size:22px}}
 .cg .cgr[hidden]{display:none!important}.cgv{margin-bottom:2px!important}
-#mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 13px Barlow,sans-serif;padding:5px 12px;white-space:nowrap;max-width:none;z-index:2}
+#mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 12px Barlow,sans-serif;padding:4px 10px;white-space:nowrap;max-width:none;z-index:2}
 @media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
 .trow{display:flex;gap:6px;align-items:center}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
 .trow .tb{min-height:36px;padding:0 10px;font:600 14px Barlow,sans-serif;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
@@ -263,7 +263,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 <section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div class="wbarrow"><select id="wbar" aria-label="How full the B-TAK wind bar is (optional)" title="How full the white bar next to the B-TAK wind reading is. Optional: makes the wind speed more exact."><option value="">Wind bar: not set</option><option value="0">Wind bar 0%</option><option value="10">Wind bar 10%</option><option value="20">Wind bar 20%</option><option value="30">Wind bar 30%</option><option value="40">Wind bar 40%</option><option value="50">Wind bar 50%</option><option value="60">Wind bar 60%</option><option value="70">Wind bar 70%</option><option value="80">Wind bar 80%</option><option value="90">Wind bar 90%</option><option value="100">Wind bar 100%</option></select></div><div id="wq" hidden></div></div><div class="csec fzsec" id="fzsec"><div class="wk" id="fzk">FUZE <span class="fzh">· M720A1</span></div><select id="fz" aria-label="M224 fuse"><option value="prx">PRX · proximity</option><option value="nsb">NSB · near-surface</option><option value="imp">IMP · impact (default)</option><option value="dly">DLY · delay</option></select><div class="fzd" id="fzd"></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Click</b> the map to move the mortar. <b>Right-click</b> (or hold on a phone) sets the target.</div><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Click your mortar, then right-click (or hold) the target."></canvas>
-    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div></div><div class="tbadge" id="tBadge" hidden></div></div>
+    <div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div></div><div class="tbadge" id="tBadge" hidden></div></div>
     <div class="mbtns">
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
@@ -596,7 +596,7 @@ function hAt(u,v){
   const val=(p(x0,y0)*(1-fx)+p(x0+1,y0)*fx)*(1-fy)+(p(x0,y0+1)*(1-fx)+p(x0+1,y0+1)*fx)*fy;
   return val/255*(g.hmax-g.hmin);
 }
-function resize(){
+function resize(){if(typeof placeHint==="function")requestAnimationFrame(placeHint);
   const r=mc.getBoundingClientRect(),d=window.devicePixelRatio||1;
   const w=Math.round(r.width*d),h=Math.round(r.height*d);
   if(mc.width!==w||mc.height!==h){const cx=(mc.width/2-MV.ox)/MV.sc,cy=(mc.height/2-MV.oy)/MV.sc;mc.width=w;mc.height=h;if(MV.img&&MV.fitted){MV.ox=w/2-cx*MV.sc;MV.oy=h/2-cy*MV.sc;}else fit();}
@@ -734,8 +734,8 @@ let raf=0;function redraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();
 
 function hint(){
   const p=MP();if(!p)return;const who=EMBED?"YOU":"MORTAR";
-  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · right-click or hold = TARGET · drag to move`);
-  $("mvMortar").setAttribute("aria-pressed",MV.placing);
+  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · Right-click = TARGET`);
+  $("mvMortar").setAttribute("aria-pressed",MV.placing);requestAnimationFrame(placeHint);
 }
 // push map picks into the calculator inputs
 function postSniper(){if(!EMBED||parent===window)return;const p=MP()||{};try{parent.postMessage({type:"bellumMap",map:S.map,has:!!(p&&p.m&&p.t&&MV.h),R:S.R,B:S.B,myel:S.myel,tel:S.tel,me:p.m?gridOf(...p.m).join(" "):"",tg:p.t?gridOf(...p.t).join(" "):""},"*");}catch(_){}}
@@ -821,13 +821,22 @@ function updStrip(){
   const p2=MP();$("mlab").dataset.t=p2&&p2.t&&ok?`${$("oM").firstChild.textContent} ${$("oM").querySelector("small")?$("oM").querySelector("small").textContent:""} · ${Math.round((geometry()||{R:S.R}).R)} m`:"";
 }
 // Gunner box: only what the gunner dials. Bearing, and the elevation in mils or the sight number with its RED / BLACK scale.
+// keep the hint centred at the top, but clear of the gunner box and the coordinates box; below them if there is no room
+function placeHint(){
+  const h=$("mhint"),W=document.querySelector(".mapwrap").clientWidth;if(!h||!W)return;h.style.left="";h.style.top="";h.style.transform="";
+  if(matchMedia("(max-width:600px)").matches)return;
+  const g=$("gbox"),c=$("cg"),L=g.hidden?10:g.offsetLeft+g.offsetWidth+8+10,Rr=(c&&c.offsetParent?c.offsetLeft:W)-50,hw=h.offsetWidth;
+  let x=(W-hw)/2;if(x<L)x=L;
+  if(x+hw>Rr){h.style.top=(g.hidden?10:g.offsetTop+g.offsetHeight+16)+"px";h.style.left="10px";h.style.transform="none";h.style.borderRadius="8px";return;}
+  h.style.borderRadius="";h.style.left=x+"px";h.style.transform="none";
+}
 function gunBox(on){
-  const b=$("gbox");if(!on||EMBED){b.hidden=true;return;}b.hidden=false;
+  const b=$("gbox");if(!on||EMBED){b.hidden=true;requestAnimationFrame(placeHint);return;}b.hidden=false;
   const mil=$("oM").firstChild?$("oM").firstChild.textContent:"—",unit=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
   const sc=/^(RED|BLACK)/.exec(unit);
   $("gbB").textContent=W_aim()+"°";$("gbS").textContent=mil;
   $("gbSk").textContent=sc?"SIGHT":"ELEVATION";
-  const em=$("gbSc");em.textContent=sc?sc[1]+" SCALE":"MIL"+(M_().ch.length>1?" · CHARGE "+$("oC").firstChild.textContent:"");em.className=sc?sc[1].toLowerCase():"";
+  const em=$("gbSc");em.textContent=sc?sc[1]+" SCALE":"MIL";$("gbC").textContent=$("oC").firstChild?$("oC").firstChild.textContent:"—";requestAnimationFrame(placeHint);em.className=sc?sc[1].toLowerCase():"";
 }
 function W_aim(){const m=$("oD").textContent.match(/\((\d+(\.\d)?)°\)/);if(m)return m[1];const g=geometry();return g?g.B.toFixed(1):(S.B==null?"—":S.B.toFixed(1));}
 const _render=render;
