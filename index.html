@@ -839,7 +839,7 @@ const MSZ={move:15,fb:15,def:15,bp:15,atk:15,poi:14,trp:17,fr:16,tgt:22,obj:22,e
 function drawMarkers(w,h,d){
   const L=MKL();if(!L||!L.length)return;const now=Date.now();
   for(const m of L){if(!MK[m.t])continue;const[x,y]=toPx(m.u,m.v);if(x<-60*d||y<-60*d||x>w+60*d||y>h+60*d)continue;
-    mkIcon(mx,m.t,x,y,MSZ[m.t],d,false);
+    mkIcon(mx,m.t,x,y,MSZ[m.t],d,true); // same colours as in the wheel (user's choice)
     if(MV.mkHover===m){mx.strokeStyle="#fff";mx.lineWidth=1.5*d;mx.setLineDash([4*d,3*d]);mx.beginPath();mx.arc(x,y,(MSZ[m.t]+7)*d,0,7);mx.stroke();mx.setLineDash([]);}
     if(S.mkTs&&(MK[m.t].rep||m.t==="tgt"||m.t==="obj")){const mins=Math.max(0,Math.floor((now-m.ts)/60000));const tx=mins<1?"now":mins+" min";
       mx.font=`700 ${11*d}px Barlow,sans-serif`;mx.textAlign="left";mx.textBaseline="middle";const tw=mx.measureText(tx).width+8*d,lx=x+(MSZ[m.t]+6)*d;
