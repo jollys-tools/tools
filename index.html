@@ -771,7 +771,7 @@ function tap(px,py){
   applyMap();save();
 }
 // pointer handling: drag pans, pinch zooms, short tap places
-mc.addEventListener("pointerdown",e=>{mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
+mc.addEventListener("pointerdown",e=>{MV.pt=e.pointerType;mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
   if(MV.ptr.size===2){const[a,b]=[...MV.ptr.values()];MV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),sc:MV.sc};}});
 mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const d=window.devicePixelRatio||1;MV.hover=toUV(e.offsetX*d,e.offsetY*d);updCG();}
 
@@ -781,13 +781,13 @@ mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const 
   else if(MV.ptr.size===2&&MV.pinch){const[a,b]=[...MV.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cx=(a[0]+b[0])/2*d,cy=(a[1]+b[1])/2*d;zoomAt(cx,cy,MV.pinch.sc*nd/MV.pinch.d/MV.sc);MV.moved=999;}
 });
-const up=e=>{if(!MV.ptr.has(e.pointerId))return;if(e.pointerType==="mouse"&&e.button!==0){MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
+const up=e=>{if(!MV.ptr.has(e.pointerId))return;if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
   const dt=performance.now()-MV.t0;
-  if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(dt<2000)placeTargetAt(e.offsetX*d,e.offsetY*d);}
+  if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(dt<2000&&e.pointerType!=="mouse")placeTargetAt(e.offsetX*d,e.offsetY*d);}
   MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=null;};
 function placeMortarAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();if(p.m&&!placeMortarAt.ok){askMove(()=>{placeMortarAt.ok=true;try{placeMortarAt(px,py)}finally{placeMortarAt.ok=false}});return;}p.m=[u,v];MV.placing=false;MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 function placeTargetAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();p.t=[u,v];S.cn=0;S.ce=0;S.add=0;S.lat=0;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
-mc.addEventListener("contextmenu",e=>{e.preventDefault();const d=window.devicePixelRatio||1;placeTargetAt(e.offsetX*d,e.offsetY*d);MV.ptr.clear();});
+mc.addEventListener("contextmenu",e=>e.preventDefault()); // right-click target is set on release (pointerup), and only if the mouse did not drag
 mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{MV.ptr.delete(e.pointerId);MV.pinch=null;});
 function zoomAt(cx,cy,f){if(!MV.img)return;const W=MV.W,min=Math.min(mc.width,mc.height)/W*.9,max=1.6*(stOf()!=="sat"?MAPGEO[S.map].n*1.25:MAPGEO[S.map].noL0?MAPGEO[S.map].n*2:MAPGEO[S.map].n0)*1024/MV.W;
   const ns=Math.min(max,Math.max(min,MV.sc*f));f=ns/MV.sc;MV.ox=cx-(cx-MV.ox)*f;MV.oy=cy-(cy-MV.oy)*f;MV.sc=ns;redraw();}
