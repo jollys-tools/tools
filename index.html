@@ -183,6 +183,7 @@ summary{cursor:pointer;min-height:32px}
 .mapwrap:fullscreen,.mapwrap.fs{position:fixed;inset:0;z-index:50;border-radius:0;border:0;width:100vw;height:100vh;height:100dvh}
 .mapwrap:fullscreen #mc,.mapwrap.fs #mc{height:100%;min-height:0;max-height:none}
 @media(max-width:600px){.gbox b{font-size:22px}}
+.cg .cgr[hidden]{display:none!important}.cgv{margin-bottom:2px!important}
 #mhint{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;font:600 13px Barlow,sans-serif;padding:5px 12px;white-space:nowrap;max-width:none;z-index:2}
 @media(max-width:600px){#mhint{top:auto;bottom:96px;font-size:12px}}
 .trow{display:flex;gap:6px;align-items:center}.trow input{flex:1 1 96px;min-width:96px;width:96px;min-height:36px;padding:0 8px;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #555;border-radius:8px}
@@ -277,7 +278,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
     <div class="cg" id="cg" aria-live="polite">
       <div class="cgk">COORDINATES</div>
       <div class="cgv num" id="cgv">—</div>
-      <div class="cgr"><span><b id="cge">—</b><i>ELEV</i></span><span><b id="cgd">—</b><i>DIST</i></span><span><b id="cgb">—</b><i>BEARING</i></span></div>
+      <div class="cgr" hidden><span><b id="cge">—</b><i>ELEV</i></span><span><b id="cgd">—</b><i>DIST</i></span><span><b id="cgb">—</b><i>BEARING</i></span></div>
       <div class="cgm num" id="cgm"></div>
     </div>
   </div>
