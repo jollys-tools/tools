@@ -990,9 +990,9 @@ function fuzeUI(){const M=M_(),sh=SHELLS[M.id],on=M.id==="m224";$("fzsec").hidde
 $("fz").addEventListener("change",e=>{S.fz=e.target.value;save();fuzeUI();redraw();});
 // ---------- Team link ----------
 // Two (or more) players share one state live: map, mortar type, mortar + target, wind, corrections.
-// Messages go through the free ntfy.sh relay on a topic made from the team code; anyone with the code can read them.
+// Messages go through the free public ntfy relay at ntfy.envs.net (ntfy.sh refuses publishes from web pages: 403, no CORS header) on a topic made from the team code; anyone with the code can read them.
 const TEAM={code:null,es:null,me:Math.random().toString(36).slice(2,10),last:"",tm:0,applying:false,wait:false};
-const RELAY=(new URLSearchParams(location.search).get("relay")||"https://ntfy.sh").replace(/\/$/,"");
+const RELAY=(new URLSearchParams(location.search).get("relay")||"https://ntfy.envs.net").replace(/\/$/,"");
 const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","ce","tc","tcLock","tbl"];
 const topic=()=>"bellum-mortar-"+TEAM.code.toLowerCase();
 function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;return o;}
@@ -1005,7 +1005,7 @@ function teamPush(){
   TEAM.tm=setTimeout(()=>{const st=teamState(),js=JSON.stringify(st);if(js===TEAM.last)return;TEAM.last=js;
     fetch(RELAY+"/"+topic(),{method:"POST",body:JSON.stringify({f:TEAM.me,s:st})}).then(r=>{
       if(r.ok)teamMsg("Live · sent "+new Date().toLocaleTimeString(),"on");else teamMsg(r.status===429?"The relay says too many updates. Wait a few seconds, then change it again.":"Send failed ("+r.status+")","err");})
-    .catch(()=>teamMsg("Can't reach the team relay (ntfy.sh). Check the connection.","err"));},350);
+    .catch(()=>teamMsg("Can't reach the team relay (ntfy.envs.net). Check the connection.","err"));},350);
 }
 function teamInputs(){
   for(const[id,k]of[["range","R"],["brg","B"],["tel","tel"],["myel","myel"]])$(id).value=S[k]==null?"":S[k];
@@ -1035,7 +1035,7 @@ function teamJoin(code,host){
   es.onmessage=e=>{TEAM.conn=true;TEAM.err=false;teamRecv(e.data);};
   const _eo=()=>teamMsg(host?"Team "+code+" is live. "+(myName()?"You show as "+myName()+" in the online list, or your teammate types "+code+".":"Your teammate types "+code+" and presses Join. Add your name to show up in the online list."):"Live · joined team "+code,"on");
   es.onopen=()=>{TEAM.conn=true;TEAM.err=false;_eo();};
-  es.onerror=()=>{if(TEAM.es!==es)return;TEAM.conn=false;TEAM.err=true;teamMsg(es.readyState===2?"Can't connect to the team relay (ntfy.sh) from here. Use the GitHub site or the Windows app for the team link.":"Lost the connection to the relay. Retrying…","err");};
+  es.onerror=()=>{if(TEAM.es!==es)return;TEAM.conn=false;TEAM.err=true;teamMsg(es.readyState===2?"Can't connect to the team relay (ntfy.envs.net) from here. Use the GitHub site or the Windows app for the team link.":"Lost the connection to the relay. Retrying…","err");};
   if(host){teamPush();startAnnounce();}
   else fetch(RELAY+"/"+topic()+"/json?poll=1&since=12h").then(r=>r.ok?r.text():"").then(t=>{if(TEAM.code!==code)return;const L=t.trim().split("\n").filter(Boolean);
       for(let i=L.length-1;i>=0;i--){try{const j=JSON.parse(L[i]);if(j.event==="message"&&JSON.parse(j.message).f!==TEAM.me){teamRecv(L[i]);break;}}catch(_){}}})
