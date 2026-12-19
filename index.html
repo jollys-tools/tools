@@ -792,13 +792,13 @@ function tap(px,py){
 // MMB quick delete, Delete, Z undo, BackSpace cancel, T timestamps). Wheel layout and look follow the B-TAK.
 const MK={
   move:{n:"Move",cat:"ord"},fb:{n:"Fire Base",s:"FB",cat:"ord"},def:{n:"Defend",cat:"ord"},bp:{n:"Battle Position",s:"BP",cat:"ord"},atk:{n:"Attack",cat:"ord"},
-  poi:{n:"Point of Interest",cat:"poi"},
+  poi:{n:"Point of Interest",cat:"poi"},poi1:{n:"POI 1",cat:"poi",num:1},poi2:{n:"POI 2",cat:"poi",num:2},poi3:{n:"POI 3",cat:"poi",num:3},poi4:{n:"POI 4",cat:"poi",num:4},poi5:{n:"POI 5",cat:"poi",num:5},
   trp:{n:"Target Reference Point",s:"TRP",cat:"blu"},fr:{n:"Friendly",cat:"blu",rep:1},
   tgt:{n:"Enemy Cache",s:"TGT",cat:"red"},obj:{n:"Enemy Objective",s:"OBJ",cat:"red"},en:{n:"Infantry",cat:"red",rep:1}};
 const REP_S=420; // DA_MapMarker_NATO_Report_*: DefaultDurationSeconds
 // wheel quadrants, clockwise from top-left (canvas angles: 0 = east, clockwise)
 const WQ=[{c:"ord",a0:180,col:"#4aa8ff",items:["atk","bp","def","fb","move"],icon:"qord"},
-          {c:"poi",a0:270,col:"#e9d44a",items:["poi"],icon:"poi"},
+          {c:"poi",a0:270,col:"#e9d44a",items:["poi1","poi2","poi3","poi4","poi5"],icon:"poi"},
           {c:"red",a0:0,col:"#ff5a4a",items:["tgt","obj","en"],icon:"qred"},
           {c:"blu",a0:90,col:"#4aa8ff",items:["fr","trp"],icon:"qblu"}];
 const ORANGE="#FDBB2F"; // DA_MapMarker_Order_*: Tint
@@ -825,7 +825,8 @@ function mkIcon(c,t,x,y,s,d,menu){
   if(t==="qord"){c.lineWidth=2*d;c.strokeStyle="#4aa8ff";dia(c,x,y,r*.7);c.stroke();}
   else if(t==="qblu"){c.fillStyle="#3d8ee8";c.strokeStyle="#8cc6ff";c.lineWidth=1.5*d;c.fillRect(x-r*.85,y-r*.55,r*1.7,r*1.1);c.strokeRect(x-r*.85,y-r*.55,r*1.7,r*1.1);}
   else if(t==="qred"){c.fillStyle="#e8463b";c.strokeStyle="#ff8a7a";c.lineWidth=1.5*d;dia(c,x,y,r*.75);c.fill();c.stroke();}
-  else if(t==="poi"){c.fillStyle="#e3d23a";c.strokeStyle="#8a7b10";c.lineWidth=1*d;quatre(c,x,y,r*.9);c.fill();c.stroke();}
+  else if(t==="poi"||cat==="poi"){c.fillStyle="#e3d23a";c.strokeStyle="#8a7b10";c.lineWidth=1*d;quatre(c,x,y,r*.9);c.fill();if(!(MK[t]&&MK[t].num))c.stroke();
+    if(MK[t]&&MK[t].num){c.fillStyle="#1a1600";c.font=`900 ${Math.round(r*.78)}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(String(MK[t].num),x,y+1*d);}}
   else if(cat==="ord"){const col=menu?"#7fc8ff":ORANGE;c.fillStyle=menu?"rgba(20,30,40,.55)":"rgba(20,16,8,.6)";c.strokeStyle=col;c.lineWidth=1.8*d;dia(c,x,y,r*.75);c.fill();c.stroke();glyph(c,t,x,y,r,col,d);}
   else if(t==="trp"){c.fillStyle=menu?"rgba(20,30,40,.55)":"rgba(235,245,255,.92)";c.strokeStyle="#4aa8ff";c.lineWidth=1.8*d;dia(c,x,y,r*.75);c.fill();c.stroke();c.fillStyle=menu?"#bfe3ff":"#1f6fc4";c.font=`800 ${Math.round(r*.42)}px Barlow,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText("TRP",x,y+1*d);}
   else if(t==="fr"){const w=r*1.2,h=r*.8;c.fillStyle=menu?"#3d8ee8":"#bfe9f5";c.strokeStyle=menu?"#8cc6ff":"#1c2a33";c.lineWidth=1.6*d;c.fillRect(x-w,y-h,2*w,2*h);c.strokeRect(x-w,y-h,2*w,2*h);
@@ -835,7 +836,7 @@ function mkIcon(c,t,x,y,s,d,menu){
   else if(t==="en"){c.fillStyle="#ff4d3d";c.strokeStyle="#7a1410";c.lineWidth=1.6*d;dia(c,x,y,r);c.fill();c.stroke();c.beginPath();c.moveTo(x-r/2,y-r/2);c.lineTo(x+r/2,y+r/2);c.moveTo(x+r/2,y-r/2);c.lineTo(x-r/2,y+r/2);c.stroke();}
   c.restore();
 }
-const MSZ={move:15,fb:15,def:15,bp:15,atk:15,poi:14,trp:17,fr:16,tgt:22,obj:22,en:18};
+const MSZ={poi1:15,poi2:15,poi3:15,poi4:15,poi5:15,move:15,fb:15,def:15,bp:15,atk:15,poi:14,trp:17,fr:16,tgt:22,obj:22,en:18};
 function drawMarkers(w,h,d){
   const L=MKL();if(!L||!L.length)return;const now=Date.now();
   for(const m of L){if(!MK[m.t])continue;const[x,y]=toPx(m.u,m.v);if(x<-60*d||y<-60*d||x>w+60*d||y>h+60*d)continue;
@@ -925,7 +926,7 @@ mc.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
 document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(!MAPGEO[S.map])return;
   if((e.key==="Backspace"||e.key==="Escape")&&MV.rad){e.preventDefault();radClose(false);}
   else if((e.key==="z"||e.key==="Z")&&!e.ctrlKey&&!e.metaKey){mkUndo();}
-  else if(e.key==="Delete"&&MV.mkHover){mkDel(MV.mkHover);}
+  else if((e.key==="Delete"||e.code==="NumpadDecimal"||e.code==="NumpadDelete")&&MV.mkHover){e.preventDefault();mkDel(MV.mkHover);} // Delete, or Del on the number pad (NumLock on or off)
   else if(e.key==="t"||e.key==="T"){S.mkTs=!S.mkTs;save();redraw();}});
 function zoomAt(cx,cy,f){if(!MV.img)return;const W=MV.W,min=Math.min(mc.width,mc.height)/W*.9,max=1.6*(stOf()!=="sat"?MAPGEO[S.map].n*1.25:MAPGEO[S.map].noL0?MAPGEO[S.map].n*2:MAPGEO[S.map].n0)*1024/MV.W;
   const ns=Math.min(max,Math.max(min,MV.sc*f));f=ns/MV.sc;MV.ox=cx-(cx-MV.ox)*f;MV.oy=cy-(cy-MV.oy)*f;MV.sc=ns;redraw();}
