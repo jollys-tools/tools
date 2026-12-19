@@ -764,7 +764,7 @@ let raf=0;function redraw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();
 
 function hint(){
   const p=MP();if(!p)return;const who=EMBED?"YOU":"MORTAR";
-  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(EMBED?(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · Right-click = TARGET`):matchMedia("(pointer:coarse)").matches?`Tap = ${who} · Hold = MARKERS`:`Click = ${who} · Right-click = TARGET · Hold = MARKERS`);
+  $("mhint").textContent=!p.m?`${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} where your ${who==="YOU"?"position":"mortar"} is`:MV.placing?"Tap = TARGET · drag to move":(EMBED?(matchMedia("(pointer:coarse)").matches?`Tap = ${who} · hold = TARGET`:`Click = ${who} · Right-click = TARGET`):matchMedia("(pointer:coarse)").matches?`Tap = ${who} · Hold = MARKERS`:`Click = ${who} · Right-click = TARGET · Middle = MARKERS`);
   $("mvMortar").setAttribute("aria-pressed",MV.placing);requestAnimationFrame(placeHint);
 }
 // push map picks into the calculator inputs
@@ -785,6 +785,7 @@ function tap(px,py){
   applyMap();save();
 }
 // ---------- Map markers (B-TAK style) ----------
+// Opened with the middle mouse button (user's choice; quick middle click on a marker deletes it, the game's Quick Delete); hold on touch.
 // From the game files: DA_MarkerPermissions (what a squad / platoon leader may place), DA_MapMarker_* (names, short
 // names, categories, tints, report duration 420 s), DA_MarkerCategory_* and IMC_PhoneMap (binds: LMB confirm,
 // MMB quick delete, Delete, Z undo, BackSpace cancel, T timestamps). Wheel layout and look follow the B-TAK.
@@ -897,7 +898,8 @@ function mkClearUI(){const b=$("mClrK");if(b){const L=MKL();b.hidden=!(L&&L.leng
 
 // pointer handling: drag pans, pinch zooms, short tap places; hold opens the marker wheel
 mc.addEventListener("pointerdown",e=>{MV.pt=e.pointerType;if(e.button===1)e.preventDefault();mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
-  clearTimeout(MV.holdT);if(MV.ptr.size===1&&(e.button===0||e.pointerType!=="mouse")&&!EMBED){const d=window.devicePixelRatio||1,x0=e.offsetX*d,y0=e.offsetY*d;MV.holdT=setTimeout(()=>{if(MV.ptr.size===1&&MV.moved<8*d)radOpen(x0,y0);},350);}
+  clearTimeout(MV.holdT);if(e.pointerType==="mouse"&&e.button===1&&!EMBED&&MV.img){const d=window.devicePixelRatio||1;radOpen(e.offsetX*d,e.offsetY*d);}
+  else if(MV.ptr.size===1&&e.pointerType!=="mouse"&&!EMBED){const d=window.devicePixelRatio||1,x0=e.offsetX*d,y0=e.offsetY*d;MV.holdT=setTimeout(()=>{if(MV.ptr.size===1&&MV.moved<8*d)radOpen(x0,y0);},350);}
   if(MV.ptr.size===2){clearTimeout(MV.holdT);if(MV.rad)radClose(false);const[a,b]=[...MV.ptr.values()];MV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),sc:MV.sc};}});
 mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const d=window.devicePixelRatio||1;MV.hover=toUV(e.offsetX*d,e.offsetY*d);updCG();}
 
@@ -910,7 +912,7 @@ mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const 
   else if(MV.ptr.size===2&&MV.pinch){const[a,b]=[...MV.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cx=(a[0]+b[0])/2*d,cy=(a[1]+b[1])/2*d;zoomAt(cx,cy,MV.pinch.sc*nd/MV.pinch.d/MV.sc);MV.moved=999;}
 });
-const up=e=>{clearTimeout(MV.holdT);if(!MV.ptr.has(e.pointerId))return;if(MV.rad){radClose(true);MV.ptr.delete(e.pointerId);MV.pinch=null;return;}if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);else if(e.button===1&&MV.moved<8*dd)mkDel(mkAt(e.offsetX*dd,e.offsetY*dd));MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
+const up=e=>{clearTimeout(MV.holdT);if(!MV.ptr.has(e.pointerId))return;if(MV.rad){const dd=window.devicePixelRatio||1;if(e.pointerType==="mouse"&&e.button===1&&MV.rad.q<0&&performance.now()-MV.t0<300){const m=mkAt(MV.rad.x,MV.rad.y);radClose(false);if(m)mkDel(m);}else radClose(true);MV.ptr.delete(e.pointerId);MV.pinch=null;return;}if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
   const dt=performance.now()-MV.t0;
   if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(EMBED&&dt<2000&&e.pointerType!=="mouse")placeTargetAt(e.offsetX*d,e.offsetY*d);}
   MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=null;};
