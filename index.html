@@ -572,6 +572,7 @@ function setSrc(im,path){im.src=BUNDLE&&BUNDLE[path]||path;}
 // ---------- Clickable map ----------
 // Map image + height tiles come from the game's map tile sets (DA_<Map>_TileSet).
 // Image covers WorldCenter ± WorldExtent; north is up (CompassNorth -90 → -Y), east is right.
+const PLACES={kambori:[["MOSQUE",2229/4096,2094/4096],["JUNKYARD",2042/4096,2124/4096],["ALAMO",2132/4096,1976/4096]]};
 const MAPGEO={
   tsavo:{n:8,n0:24,size:6120,hmin:-320.627,hmax:-202.318,img:"Tsavo",oe:471000,on:9621000},
   kambori:{n:4,n0:16,size:4096,hmin:-4.208,hmax:32.447,img:"Kambori",oe:611000,on:1293000},
@@ -659,6 +660,15 @@ function draw(){
    for(let n=(st-n0)%st;n<=g.size;n+=st){const y=MV.oy+(g.size-n)*mpp;if(y<60*d||y>h-10*d)continue;const lab=pad5(g.on+n).slice(0,st===100?3:2);mx.fillText(lab,6*d,y-3*d);}
   }
   mx.restore();
+  // named places (located by the user's screenshots, matched against the map image)
+  const pl=PLACES[S.map];
+  if(pl&&mpp>=0.6*d){mx.font=`700 ${11*d}px Barlow,sans-serif`;mx.textAlign="left";mx.textBaseline="middle";
+    for(const[t,u,v]of pl){const[x,y]=toPx(u,v);if(x<-80*d||y<-20*d||x>w+20*d||y>h+20*d)continue;
+      mx.fillStyle="#f2c230";mx.beginPath();mx.arc(x,y,3*d,0,7);mx.fill();mx.strokeStyle="#000";mx.lineWidth=1*d;mx.stroke();
+      const tw=mx.measureText(t).width+8*d,th=16*d,lx=x+6*d,ly=y-th/2;
+      mx.fillStyle="rgba(14,14,14,.85)";mx.fillRect(lx,ly,tw,th);mx.fillStyle="#f2c230";mx.fillRect(lx,ly,2*d,th);
+      mx.fillStyle="#fff";mx.fillText(t,lx+5*d,y+1*d);}
+    mx.textBaseline="alphabetic";}
   const hs=HOUSES[S.map];
   if(hs&&S.hn===true&&mpp>=0.8*d){
     const fs=Math.round(Math.min(14,Math.max(11,mpp*4/d)))*d;mx.font=`700 ${fs}px "Saira Condensed",sans-serif`;mx.textAlign="center";mx.textBaseline="middle";
@@ -986,7 +996,9 @@ const RELAY=(new URLSearchParams(location.search).get("relay")||"https://ntfy.sh
 const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","ce","tc","tcLock","tbl"];
 const topic=()=>"bellum-mortar-"+TEAM.code.toLowerCase();
 function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;return o;}
-function teamMsg(t,c){const m=$("tMsg");m.textContent=t;m.className="tmsg"+(c?" "+c:"");const b=$("tBadge");b.hidden=!TEAM.code;if(TEAM.code){b.textContent="TEAM "+TEAM.code+(c==="err"?" · OFFLINE":" · LIVE");b.className="tbadge"+(c==="err"?" off":"");}}
+function teamMsg(t,c){const m=$("tMsg");m.textContent=t;m.className="tmsg"+(c?" "+c:"");teamBadge();}
+function teamBadge(){const b=$("tBadge");b.hidden=!TEAM.code;if(!TEAM.code)return;const st=TEAM.err?"OFFLINE":TEAM.conn?"LIVE":"CONNECTING…";b.textContent="TEAM "+TEAM.code+" · "+st+(TEAM.conn&&TEAM.rx?" · teammate "+Math.max(0,Math.round((Date.now()-TEAM.rx)/1000))+"s ago":"");b.className="tbadge"+(TEAM.conn&&!TEAM.err?"":" off");}
+setInterval(()=>{if(TEAM.code&&TEAM.rx)teamBadge();},5000);
 function teamUI(){const on=!!TEAM.code;$("tNew").hidden=on;$("tJoin").hidden=on;$("tLeave").hidden=!on;$("tCopy").hidden=!on;$("tCode").readOnly=on;if(on)$("tCode").value=TEAM.code;}
 function teamPush(){
   if(!TEAM.code||TEAM.applying||TEAM.wait)return;clearTimeout(TEAM.tm);
@@ -1008,7 +1020,7 @@ function teamApply(o){
     const p=MP();if(p&&p.m&&p.t&&MV.h){applyMap();for(const k of["add","lat","cn","ce","tc","tcLock"])if(k in o)S[k]=o[k];render();}
     TEAM.last=JSON.stringify(teamState());save();
     const g=$("gbox");g.classList.remove("flash");void g.offsetWidth;g.classList.add("flash");
-    teamMsg("Live · update from teammate "+new Date().toLocaleTimeString(),"on");
+    TEAM.rx=Date.now();teamMsg("Live · update from teammate "+new Date().toLocaleTimeString(),"on");
   }finally{TEAM.applying=false;}
 }
 function teamRecv(d){try{const j=JSON.parse(d);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message);if(m.f===TEAM.me)return;
@@ -1019,9 +1031,11 @@ function teamJoin(code,host){
   TEAM.code=code;TEAM.host=!!host;TEAM.last=host?"":JSON.stringify(teamState());TEAM.wait=!host;teamUI();if(typeof lobUI==="function")lobUI();
   teamMsg(host?"Team "+code+" started. Your teammate types "+code+" and presses Join.":"Joining "+code+"…","on");
   const es=new EventSource(RELAY+"/"+topic()+"/sse");TEAM.es=es;
-  es.onmessage=e=>teamRecv(e.data);
-  es.onopen=()=>teamMsg(host?"Team "+code+" is live. "+(myName()?"You show as "+myName()+" in the online list, or your teammate types "+code+".":"Your teammate types "+code+" and presses Join. Add your name to show up in the online list."):"Live · joined team "+code,"on");
-  es.onerror=()=>{if(TEAM.es===es)teamMsg("Lost the connection to the relay. Retrying…","err");};
+  TEAM.conn=false;TEAM.err=false;TEAM.rx=0;
+  es.onmessage=e=>{TEAM.conn=true;TEAM.err=false;teamRecv(e.data);};
+  const _eo=()=>teamMsg(host?"Team "+code+" is live. "+(myName()?"You show as "+myName()+" in the online list, or your teammate types "+code+".":"Your teammate types "+code+" and presses Join. Add your name to show up in the online list."):"Live · joined team "+code,"on");
+  es.onopen=()=>{TEAM.conn=true;TEAM.err=false;_eo();};
+  es.onerror=()=>{if(TEAM.es!==es)return;TEAM.conn=false;TEAM.err=true;teamMsg(es.readyState===2?"Can't connect to the team relay (ntfy.sh) from here. Use the GitHub site or the Windows app for the team link.":"Lost the connection to the relay. Retrying…","err");};
   if(host){teamPush();startAnnounce();}
   else fetch(RELAY+"/"+topic()+"/json?poll=1&since=12h").then(r=>r.ok?r.text():"").then(t=>{if(TEAM.code!==code)return;const L=t.trim().split("\n").filter(Boolean);
       for(let i=L.length-1;i>=0;i--){try{const j=JSON.parse(L[i]);if(j.event==="message"&&JSON.parse(j.message).f!==TEAM.me){teamRecv(L[i]);break;}}catch(_){}}})
