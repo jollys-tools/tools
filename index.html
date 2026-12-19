@@ -848,7 +848,8 @@ function placeHint(){
 }
 function gunBox(on,warn){
   const b=$("gbox"),w=$("gbW");w.hidden=!warn;w.textContent=warn||"";for(const c of b.querySelectorAll(".gb"))c.hidden=!!warn;
-  if(EMBED||(!on&&!warn)){b.hidden=true;requestAnimationFrame(placeHint);return;}b.hidden=false;if(warn){requestAnimationFrame(placeHint);return;}
+  if(EMBED){b.hidden=true;requestAnimationFrame(placeHint);return;}b.hidden=false;
+  if(!on&&!warn){$("gbB").textContent=$("gbS").textContent=$("gbC").textContent="—";$("gbSk").textContent=M_().scale?"SIGHT":"ELEVATION";const em=$("gbSc");em.textContent=M_().scale?"SCALE":"MIL";em.className="";requestAnimationFrame(placeHint);return;}if(warn){requestAnimationFrame(placeHint);return;}
   const mil=$("oM").firstChild?$("oM").firstChild.textContent:"—",unit=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
   const sc=/^(RED|BLACK)/.exec(unit);
   $("gbB").textContent=W_aim()+"°";$("gbS").textContent=mil;
