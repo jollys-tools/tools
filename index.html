@@ -172,7 +172,7 @@ summary{cursor:pointer;min-height:32px}
 #mc{display:block;width:100%;height:min(calc(100vh - 290px),820px);min-height:380px;touch-action:none;cursor:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAbCAYAAACN1PRVAAAAfklEQVR4XmNkIA38x6KckVgjWIhVCAOfDhnA2Xx2F0jSzkSSagrBqGVUAaPBSBUwfIMRVNRgK4JoAsDFFXIRhA9gK55I0UtWnBFrATogyzJSC2AYoGucEV0XQcF/LFUM0WaQFYzkglHLqAJGg5EqYPgGI9G5H1aCYAlPos0AACLpFDS9zPqvAAAAAElFTkSuQmCC") 13 13,crosshair}
 .mtl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;max-width:calc(100% - 20px);z-index:2}
 .gbox{display:flex;background:rgba(14,14,14,.88);border:1px solid #3a3a3a;border-top:2px solid #f2c230;border-radius:6px;overflow:hidden;color:#fff}
-.gbox[hidden]{display:none}.gbox{display:grid!important;grid-template-columns:repeat(4,auto);max-width:calc(100vw - 40px)}.gbox[hidden]{display:none!important}.gbw{grid-column:1/-1}.gbx{grid-column:1/-1;width:0;min-width:100%;border-top:1px solid #333;padding:3px 10px 4px;font:600 10px/1.35 Barlow,sans-serif;color:#bbb;letter-spacing:.02em}.gbox .gbx b{font:700 12px/1 "Saira Condensed",sans-serif;color:#f2c230;letter-spacing:.02em}.gbx[hidden]{display:none}.gbox .gb[hidden]{display:none}.gbw{padding:6px 12px;font:700 13px Barlow,sans-serif;color:#ff6b6b;max-width:340px}.gbw[hidden]{display:none}
+.gbox[hidden]{display:none}.gbox{display:grid!important;grid-template-columns:repeat(5,auto);max-width:calc(100vw - 40px)}.gbox[hidden]{display:none!important}.gbw{grid-column:1/-1}.gbox .gb[hidden]{display:none}.gtt{grid-column:1/-1;width:0;min-width:100%;display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px 6px;border-top:1px solid #333;pointer-events:auto}.gtt[hidden]{display:none}.gtt button{flex:1 1 auto;min-height:0!important;height:auto;line-height:1.2;font:700 11px Barlow,sans-serif;padding:4px 6px;border-radius:5px;border:1px solid #555;background:#1b1b1b;color:#ddd;cursor:pointer;white-space:nowrap}.gtt button[aria-pressed=true]{background:#f2c230;border-color:#f2c230;color:#000}.gbx{grid-column:1/-1;width:0;min-width:100%;border-top:1px solid #333;padding:3px 10px 4px;font:600 10px/1.35 Barlow,sans-serif;color:#bbb;letter-spacing:.02em}.gbox .gbx b{font:700 12px/1 "Saira Condensed",sans-serif;color:#f2c230;letter-spacing:.02em}.gbx[hidden]{display:none}.gbox .gb[hidden]{display:none}.gbw{padding:6px 12px;font:700 13px Barlow,sans-serif;color:#ff6b6b;max-width:340px}.gbw[hidden]{display:none}
 .gbox .gb{display:flex;flex-direction:column;align-items:flex-start;padding:4px 10px 5px;min-width:0}
 .gbox .gb+.gb{border-left:1px solid #333}.gbox .gb{min-width:64px}
 .gbox i{font:700 10px Barlow,sans-serif;letter-spacing:.12em;font-style:normal;color:#f2c230}
@@ -282,7 +282,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 <section class="band" id="mapBand"><div class="topbar"><div class="mstrip num" id="mstrip" aria-live="polite"></div><div class="tbw"><div class="csec"><div class="wk">WIND</div><div class="wrow"><select id="ws" aria-label="Wind speed in m/s, as the B-TAK shows it"><option value="">No wind</option><option value="1-3">1-3 m/s</option><option value="3-5">3-5 m/s</option><option value="5-7">5-7 m/s</option><option value="7-9">7-9 m/s</option><option value="9-11">9-11 m/s</option></select><select id="wdir" aria-label="Wind from"><option value="0">N</option><option value="22.5">NNE</option><option value="45">NE</option><option value="67.5">ENE</option><option value="90">E</option><option value="112.5">ESE</option><option value="135">SE</option><option value="157.5">SSE</option><option value="180">S</option><option value="202.5">SSW</option><option value="225">SW</option><option value="247.5">WSW</option><option value="270">W</option><option value="292.5">WNW</option><option value="315">NW</option><option value="337.5">NNW</option></select><button id="noWind" type="button" hidden>None</button></div><div class="wbarrow"><select id="wbar" aria-label="How full the B-TAK wind bar is (optional)" title="How full the white bar next to the B-TAK wind reading is. Optional: makes the wind speed more exact."><option value="">Wind bar: not set</option><option value="0">Wind bar 0%</option><option value="10">Wind bar 10%</option><option value="20">Wind bar 20%</option><option value="30">Wind bar 30%</option><option value="40">Wind bar 40%</option><option value="50">Wind bar 50%</option><option value="60">Wind bar 60%</option><option value="70">Wind bar 70%</option><option value="80">Wind bar 80%</option><option value="90">Wind bar 90%</option><option value="100">Wind bar 100%</option></select></div><div id="wq" hidden></div></div></div><div class="tbg"><form class="gform" id="gform" autocomplete="off"><label for="gin">Type coordinates</label><div class="gline"><input id="gin" class="num" inputmode="numeric" placeholder="75450 25211" enterkeyhint="go"><div class="gbt"><button type="submit" data-w="t">Target</button><button type="button" id="gmort">Mortar</button></div></div><div class="ghint">Type coordinates, then tap Target or Mortar (Enter = Target).</div><div class="ghint ghint2"><b>Click</b> the map to move the mortar. <b>Right-click</b> (or hold on a phone) sets the target.</div><div class="gerr" id="gerr"></div></form></div></div>
   <div class="mapwrap">
     <canvas id="mc" aria-label="Game map. Click your mortar, then right-click (or hold) the target."></canvas>
-    <div class="tflash" id="tflash"></div><div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div><div class="gb"><i>FLIGHT</i><b id="gbT">—</b></div><div class="gbx" id="gbX" hidden></div></div><div class="tbadge" id="tBadge" hidden></div></div>
+    <div class="tflash" id="tflash"></div><div class="mhint" id="mhint"></div><div class="mtl"><div class="gbox num" id="gbox" hidden aria-live="polite"><div class="gbw" id="gbW" hidden></div><div class="gb"><i>CHARGE</i><b id="gbC">—</b></div><div class="gb"><i>BEARING</i><b id="gbB">—</b></div><div class="gb"><i id="gbSk">ELEVATION</i><b id="gbS">—</b><em id="gbSc"></em></div><div class="gb"><i>FLIGHT</i><b id="gbT">—</b></div><div class="gb" id="gbFc" hidden><i>FUZE</i><b id="gbF">—</b></div><div class="gtt" id="gTT" hidden><button type="button" data-tt="bld">Building</button><button type="button" data-tt="tr">Trench</button><button type="button" data-tt="bush">Bushes / trees</button><button type="button" data-tt="hard">Vehicle / hard ground</button></div><div class="gbx" id="gbX" hidden></div></div><div class="tbadge" id="tBadge" hidden></div></div>
     <div class="mbtns">
       <button id="mvMortar" type="button" title="On a phone: make a tap set the target instead of the mortar">Tap<span class="lg"> sets</span> target</button>
       <button id="mClr" type="button"><span class="lg">Clear </span>target ✕</button>
@@ -903,7 +903,7 @@ function mkClearUI(){const b=$("mClrK");if(b){const L=MKL();b.hidden=!(L&&L.leng
 
 // pointer handling: drag pans, pinch zooms, short tap places; hold opens the marker wheel
 mc.addEventListener("pointerdown",e=>{MV.pt=e.pointerType;if(e.button===1)e.preventDefault();mc.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);MV.moved=0;MV.t0=performance.now();
-  clearTimeout(MV.holdT);if(e.pointerType==="mouse"&&e.button===1&&!EMBED&&MV.img){const d=window.devicePixelRatio||1;radOpen(e.offsetX*d,e.offsetY*d);}
+  clearTimeout(MV.holdT);if(e.pointerType==="mouse"&&e.button===1&&!EMBED&&MV.img){const d=window.devicePixelRatio||1,hit=mkAt(e.offsetX*d,e.offsetY*d);if(hit)MV.mkDrag={m:hit,x:e.offsetX*d,y:e.offsetY*d,mv:0};else radOpen(e.offsetX*d,e.offsetY*d);} // middle on a marker: drag it (quick click deletes); elsewhere: marker wheel
   else if(MV.ptr.size===1&&e.pointerType!=="mouse"&&!EMBED){const d=window.devicePixelRatio||1,x0=e.offsetX*d,y0=e.offsetY*d;MV.holdT=setTimeout(()=>{if(MV.ptr.size===1&&MV.moved<8*d)radOpen(x0,y0);},350);}
   if(MV.ptr.size===2){clearTimeout(MV.holdT);if(MV.rad)radClose(false);const[a,b]=[...MV.ptr.values()];MV.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),sc:MV.sc};}});
 mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const d=window.devicePixelRatio||1;MV.hover=toUV(e.offsetX*d,e.offsetY*d);updCG();}
@@ -911,20 +911,21 @@ mc.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&MV.img){const 
   if(e.pointerType==="mouse"&&MV.img&&!MV.rad){const d=window.devicePixelRatio||1,h=mkAt(e.offsetX*d,e.offsetY*d);if(h!==MV.mkHover){MV.mkHover=h;redraw();}}
   if(!MV.ptr.has(e.pointerId)||!MV.img)return;const d=window.devicePixelRatio||1;
   if(MV.rad){MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);radMove(e.offsetX*d,e.offsetY*d);return;}
+  if(MV.mkDrag){const D=MV.mkDrag,px=e.offsetX*d,py=e.offsetY*d;D.mv=Math.max(D.mv,Math.hypot(px-D.x,py-D.y));if(D.mv>=5*d){const[u,v]=toUV(px,py);D.m.u=Math.min(1,Math.max(0,u));D.m.v=Math.min(1,Math.max(0,v));MV.mkHover=D.m;redraw();}MV.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);return;}
   const prev=MV.ptr.get(e.pointerId),cur=[e.offsetX,e.offsetY];MV.ptr.set(e.pointerId,cur);
   if(MV.moved>=8*d)clearTimeout(MV.holdT);
   if(MV.ptr.size===1){const dx=(cur[0]-prev[0])*d,dy=(cur[1]-prev[1])*d;MV.ox+=dx;MV.oy+=dy;MV.moved+=Math.abs(dx)+Math.abs(dy);redraw();}
   else if(MV.ptr.size===2&&MV.pinch){const[a,b]=[...MV.ptr.values()];const nd=Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cx=(a[0]+b[0])/2*d,cy=(a[1]+b[1])/2*d;zoomAt(cx,cy,MV.pinch.sc*nd/MV.pinch.d/MV.sc);MV.moved=999;}
 });
-const up=e=>{clearTimeout(MV.holdT);if(!MV.ptr.has(e.pointerId))return;if(MV.rad){const dd=window.devicePixelRatio||1;if(e.pointerType==="mouse"&&e.button===1&&MV.rad.q<0&&performance.now()-MV.t0<300){const m=mkAt(MV.rad.x,MV.rad.y);radClose(false);if(m)mkDel(m);}else radClose(true);MV.ptr.delete(e.pointerId);MV.pinch=null;return;}if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
+const up=e=>{clearTimeout(MV.holdT);if(!MV.ptr.has(e.pointerId))return;if(MV.mkDrag&&e.button===1){const D=MV.mkDrag,dd=window.devicePixelRatio||1;MV.mkDrag=null;MV.ptr.delete(e.pointerId);if(D.mv<5*dd){if(performance.now()-MV.t0<300)mkDel(D.m);}else save();redraw();return;}if(MV.rad){const dd=window.devicePixelRatio||1;if(e.pointerType==="mouse"&&e.button===1&&MV.rad.q<0&&performance.now()-MV.t0<300){const m=mkAt(MV.rad.x,MV.rad.y);radClose(false);if(m)mkDel(m);}else radClose(true);MV.ptr.delete(e.pointerId);MV.pinch=null;return;}if(e.pointerType==="mouse"&&e.button!==0){const dd=window.devicePixelRatio||1;if(e.button===2&&MV.ptr.size===1&&MV.moved<8*dd)placeTargetAt(e.offsetX*dd,e.offsetY*dd);MV.ptr.delete(e.pointerId);return;}const d=window.devicePixelRatio||1;
   const dt=performance.now()-MV.t0;
   if(MV.ptr.size===1&&MV.moved<8*d){if(dt<450)tap(e.offsetX*d,e.offsetY*d);else if(EMBED&&dt<2000&&e.pointerType!=="mouse")placeTargetAt(e.offsetX*d,e.offsetY*d);}
   MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=null;};
 function placeMortarAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();if(p.m&&!placeMortarAt.ok){askMove(()=>{placeMortarAt.ok=true;try{placeMortarAt(px,py)}finally{placeMortarAt.ok=false}});return;}p.m=[u,v];MV.placing=false;MV.rings=null;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 function placeTargetAt(px,py){const[u,v]=toUV(px,py);if(u<0||v<0||u>1||v>1)return;const p=MP();p.t=[u,v];S.cn=0;S.ce=0;S.add=0;S.lat=0;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}applyMap();save();}
 mc.addEventListener("contextmenu",e=>e.preventDefault()); // right-click target is set on release (pointerup), and only if the mouse did not drag
-mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{clearTimeout(MV.holdT);if(MV.rad)radClose(false);MV.ptr.delete(e.pointerId);MV.pinch=null;});
+mc.addEventListener("pointerup",up);mc.addEventListener("pointercancel",e=>{clearTimeout(MV.holdT);if(MV.mkDrag){MV.mkDrag=null;save();}if(MV.rad)radClose(false);MV.ptr.delete(e.pointerId);MV.pinch=null;});
 mc.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
 document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(!MAPGEO[S.map])return;
   if((e.key==="Backspace"||e.key==="Escape")&&MV.rad){e.preventDefault();radClose(false);}
@@ -992,13 +993,14 @@ function placeHint(){
 function gunBox(on,warn){
   const b=$("gbox"),w=$("gbW");w.hidden=!warn;w.textContent=warn||"";for(const c of b.querySelectorAll(".gb"))c.hidden=!!warn;
   if(EMBED){b.hidden=true;requestAnimationFrame(placeHint);return;}b.hidden=false;
-  if(!on||warn)$("gbX").hidden=true;
+  if(!on||warn){$("gbX").hidden=true;$("gTT").hidden=true;$("gbFc").hidden=true;}
   if(!on&&!warn){$("gbB").textContent=$("gbS").textContent=$("gbC").textContent=$("gbT").textContent="—";$("gbSk").textContent=M_().scale?"SIGHT":"ELEVATION";const em=$("gbSc");em.textContent=M_().scale?"SCALE":"MIL";em.className="";requestAnimationFrame(placeHint);return;}if(warn){requestAnimationFrame(placeHint);return;}
   const mil=$("oM").firstChild?$("oM").firstChild.textContent:"—",unit=$("oM").querySelector("small")?$("oM").querySelector("small").textContent:"";
   const sc=/^(RED|BLACK)/.exec(unit);
   $("gbB").textContent=W_aim()+"°";$("gbS").textContent=mil;
   $("gbSk").textContent=sc?"SIGHT":"ELEVATION";
   const em=$("gbSc");em.textContent=sc?sc[1]+" SCALE":"MIL";$("gbC").textContent=$("oC").firstChild?$("oC").firstChild.textContent:"—";
+  {const isM=M_().id==="m224";$("gbFc").hidden=!isM;$("gTT").hidden=!isM;if(isM){$("gbF").textContent=FZ().n;for(const b of document.querySelectorAll("#gTT button"))b.setAttribute("aria-pressed",S.tt===b.dataset.tt&&TTYPE[S.tt].fz===S.fz);}}
   {const ft=$("oT").textContent.trim();$("gbT").textContent=ft&&ft!=="—"?ft.replace(" s","")+"s":"—";}
   {const x=$("gbX"),D=window.DISP;x.hidden=!D;if(D){x.innerHTML=`SPREAD <b>±${Math.round(D.a)} × ±${Math.round(D.b)} m</b> long × wide`+(D.heat!=null?` · BARREL HEAT <b>${Math.round(D.heat)}%</b>`:` · hot barrel up to ±${Math.round(D.ah)} × ±${Math.round(D.bh)} m · ×1.5 for 8 s after setting up`);}}requestAnimationFrame(placeHint);em.className=sc?sc[1].toLowerCase():"";
 }
@@ -1113,6 +1115,10 @@ const FUZES={
   imp:{n:"IMP",h:0,d:"Impact: bursts where the shell strikes."},
   dly:{n:"DLY",h:0,d:"Delay: tries to get through a roof or wall first and bursts inside; on the surface if it cannot."}};
 const FZ=()=>FUZES[S.fz]||FUZES.imp;
+// Target type -> fuze, as the user's team uses them on the M224 (Rangers): delay for buildings, proximity for
+// trenches, near-surface for bushes / under trees, impact for vehicles and hard ground.
+const TTYPE={bld:{n:"Building",fz:"dly"},tr:{n:"Trench",fz:"prx"},bush:{n:"Bushes / trees",fz:"nsb"},hard:{n:"Vehicle / hard ground",fz:"imp"}};
+for(const b of document.querySelectorAll("#gTT button"))b.addEventListener("click",e=>{e.stopPropagation();const k=b.dataset.tt;S.tt=k;S.fz=TTYPE[k].fz;save();fuzeUI();render();});
 function fuzeUI(){const M=M_(),sh=SHELLS[M.id],on=M.id==="m224";$("fzsec").hidden=!sh;$("fz").hidden=!on;
   $("fzk").innerHTML=on?'FUZE <span class="fzh">· M720A1</span>':'SHELL <span class="fzh">· '+(sh?sh.shell:"")+'</span>';
   if(!sh)return;$("fz").value=S.fz&&FUZES[S.fz]?S.fz:"imp";
@@ -1128,7 +1134,7 @@ $("fz").addEventListener("change",e=>{S.fz=e.target.value;save();fuzeUI();redraw
 // Messages go through the free public ntfy relay at ntfy.envs.net (ntfy.sh refuses publishes from web pages: 403, no CORS header) on a topic made from the team code; anyone with the code can read them.
 const TEAM={code:null,es:null,me:Math.random().toString(36).slice(2,10),last:"",tm:0,applying:false,wait:false};
 const RELAY=(new URLSearchParams(location.search).get("relay")||"https://ntfy.envs.net").replace(/\/$/,"");
-const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","ce","tc","tcLock","tbl"];
+const TKEYS=["m","map","R","B","tel","myel","ws","wdir","wb","add","lat","cn","ce","tc","tcLock","tbl","fz","tt"];
 const topic=()=>"bellum-mortar-"+TEAM.code.toLowerCase();
 function teamState(){const o={};for(const k of TKEYS)o[k]=S[k]===undefined?null:S[k];const p=MP();o.p=p?{m:p.m,t:p.t}:null;o.mk=MKL()||[];return o;}
 function teamMsg(t,c){const m=$("tMsg");m.textContent=t;m.className="tmsg"+(c?" "+c:"");teamBadge();}
