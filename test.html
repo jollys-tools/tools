@@ -1137,7 +1137,7 @@ const BUSH={tsavo:1,kambori:1,highlands:1},BG={},BB={},BUSH_TOL=1;let AUTO=null;
 function tKey(){const p=MP();return p&&p.t?S.map+":"+p.t.map(n=>n.toFixed(6)).join():"";}
 function inflate(url){return fetch(url).then(r=>{if(!r.ok)throw 0;return r.body.pipeThrough(new DecompressionStream("deflate"));}).then(st=>new Response(st).arrayBuffer()).then(a=>new Uint8Array(a));}
 function loadBush(){const k=S.map;if(!BUSH[k]||BG[k])return;BG[k]=BB[k]="loading";
-  inflate("bush/"+k+".bin").then(a=>{BG[k]=a;BB[k]=null;OV.cache=null;if(S.map===k){autoFz();render();redraw();}}).catch(()=>{BG[k]=BB[k]=null;});}
+  inflate("bush/"+k+".bin?v=2").then(a=>{BG[k]=a;BB[k]=null;OV.cache=null;if(S.map===k){autoFz();render();redraw();}}).catch(()=>{BG[k]=BB[k]=null;});}
 function near(a,u,v,T){if(!(a instanceof Uint8Array))return null;const G=Math.round(MAPGEO[S.map].size),cx=u*G,cy=v*G;let best=Infinity;
   for(let gy=Math.floor(cy-T);gy<=Math.floor(cy+T);gy++)for(let gx=Math.floor(cx-T);gx<=Math.floor(cx+T);gx++){if(gx<0||gy<0||gx>=G||gy>=G)continue;const k=gy*G+gx;if(!(a[k>>3]&(1<<(k&7))))continue;
     const d=Math.max(0,Math.hypot(gx+.5-cx,gy+.5-cy)-.5);if(d<best)best=d;}return best;}
