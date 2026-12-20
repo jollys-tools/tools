@@ -274,7 +274,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
 
 </head>
 <body>
-<div style="background:#f2c230;color:#000;padding:6px 12px;font:700 14px Barlow,sans-serif;text-align:center">TEST VERSION · auto fuze from bushes (Tsavo) · not on the live calculator yet</div>
+<div style="background:#f2c230;color:#000;padding:6px 12px;font:700 14px Barlow,sans-serif;text-align:center">TEST VERSION · auto fuze from trees and bushes (all maps) · not on the live calculator yet</div>
 <div id="nojs" style="background:#b3141b;color:#fff;padding:14px 16px;font:600 16px Barlow,sans-serif;text-align:center">The calculator isn't running. This viewer doesn't run apps. Open this page in Safari or Chrome instead (Share → Open in Safari/Chrome, or download the file and open it there).</div>
 <header class="band hdr">
   <label class="mapsel"><span class="vh">Map</span><select id="map" aria-label="Map"><option value="tsavo">Tsavo</option><option value="kambori">Kambori</option><option value="highlands">Highlands</option><option value="training">Training Area</option><option value="std">Sight table std</option></select></label>
@@ -295,6 +295,7 @@ html.embed .topbar .gform{display:flex!important;flex-direction:row!important;fl
       <button id="mClrK" type="button" hidden title="Remove every marker on this map">Markers ✕</button>
       <button id="mZin" type="button" aria-label="Zoom in">+</button>
       <button id="mZout" type="button" aria-label="Zoom out">−</button>
+      <button id="mObj" type="button" aria-pressed="false" title="Show the bushes, trees and buildings the fuze picker uses">Objects</button>
       <button id="mCtr" type="button" title="Center the map on the target (C)">Center<span class="lg"> target</span></button>
       <button id="mFit" type="button">Whole map</button>
       <select id="mstyle" aria-label="Map style"><option value="sat">Satellite</option><option value="paper">Paper</option><option value="dark">Paper Dark</option></select>
@@ -654,7 +655,7 @@ function draw(){
   clampView();
   mx.imageSmoothingQuality="high";
   mx.drawImage(MV.img,MV.ox,MV.oy,MV.W*MV.sc,MV.W*MV.sc);
-  drawTiles(w,h);
+  drawTiles(w,h);drawObjects();
   const p=MP(),g=MAPGEO[S.map],mpp=MV.W*MV.sc/g.size; // screen px per metre
   // B-TAK style grid: 100 m lines when zoomed in, 1 km lines always
   mx.save();mx.beginPath();mx.rect(MV.ox,MV.oy,MV.W*MV.sc,MV.W*MV.sc);mx.clip();
@@ -962,6 +963,7 @@ $("mZin").addEventListener("click",()=>zoomAt(mc.width/2,mc.height/2,1.6));
 $("mZout").addEventListener("click",()=>zoomAt(mc.width/2,mc.height/2,1/1.6));
 function centerTarget(){const p=MP();if(!p||!p.t||!MV.img)return;MV.ox=mc.width/2-p.t[0]*MV.W*MV.sc;MV.oy=mc.height/2-p.t[1]*MV.W*MV.sc;redraw();}
 $("mCtr").addEventListener("click",centerTarget);
+$("mObj").addEventListener("click",()=>{OV.on=!OV.on;$("mObj").setAttribute("aria-pressed",OV.on);redraw();});
 document.addEventListener("keydown",e=>{if((e.key==="c"||e.key==="C")&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||""))centerTarget();});
 $("mFit").addEventListener("click",()=>{const s=Math.min(mc.width,mc.height)/MV.W;MV.sc=s;MV.ox=(mc.width-MV.W*s)/2;MV.oy=(mc.height-MV.W*s)/2;redraw();});
 $("mClr").addEventListener("click",()=>{const p=MP();if(p){p.t=null;S.R=null;S.B=null;S.tel=null;S.myel=null;for(const id of["range","brg","tel","myel"])$(id).value="";render();}});
@@ -1128,19 +1130,33 @@ const FZ=()=>FUZES[S.fz]||FUZES.imp;
 // trenches, near-surface for bushes / under trees, impact for vehicles and hard ground.
 // Bushes from the game's own DA_<Map>_FoliageResistance index (bullet-blocking bushes and small trees),
 // drawn as footprints on a 1 m grid (u = world Y, v = -world X). Buildings and trenches are not in the exported files yet.
-const BUSH={tsavo:"bush/tsavo.bin"},BG={},BUSH_TOL=1;let AUTO=null;
+// Game-file object maps on a 1 m grid (u = world Y, v = -world X):
+//  bush/<map>.bin      bushes and trees at least 1 m tall: the game's DA_<Map>_FoliageResistance index plus every placed plant,
+//                      each sized from its own mesh bounds
+const BUSH={tsavo:1,kambori:1,highlands:1},BG={},BB={},BUSH_TOL=1;let AUTO=null;
 function tKey(){const p=MP();return p&&p.t?S.map+":"+p.t.map(n=>n.toFixed(6)).join():"";}
-function loadBush(){const k=S.map;if(!BUSH[k]||BG[k])return;BG[k]="loading";
-  fetch(BUSH[k]).then(r=>{if(!r.ok)throw 0;return r.body.pipeThrough(new DecompressionStream("deflate"));}).then(st=>new Response(st).arrayBuffer())
-  .then(a=>{BG[k]=new Uint8Array(a);if(S.map===k){autoFz();render();}}).catch(()=>{BG[k]=null;});}
-function bushNear(u,v){const a=BG[S.map];if(!(a instanceof Uint8Array))return null;const G=Math.round(MAPGEO[S.map].size),cx=u*G,cy=v*G,T=BUSH_TOL;let best=Infinity;
+function inflate(url){return fetch(url).then(r=>{if(!r.ok)throw 0;return r.body.pipeThrough(new DecompressionStream("deflate"));}).then(st=>new Response(st).arrayBuffer()).then(a=>new Uint8Array(a));}
+function loadBush(){const k=S.map;if(!BUSH[k]||BG[k])return;BG[k]=BB[k]="loading";
+  inflate("bush/"+k+".bin").then(a=>{BG[k]=a;BB[k]=null;OV.cache=null;if(S.map===k){autoFz();render();redraw();}}).catch(()=>{BG[k]=BB[k]=null;});}
+function near(a,u,v,T){if(!(a instanceof Uint8Array))return null;const G=Math.round(MAPGEO[S.map].size),cx=u*G,cy=v*G;let best=Infinity;
   for(let gy=Math.floor(cy-T);gy<=Math.floor(cy+T);gy++)for(let gx=Math.floor(cx-T);gx<=Math.floor(cx+T);gx++){if(gx<0||gy<0||gx>=G||gy>=G)continue;const k=gy*G+gx;if(!(a[k>>3]&(1<<(k&7))))continue;
     const d=Math.max(0,Math.hypot(gx+.5-cx,gy+.5-cy)-.5);if(d<best)best=d;}return best;}
-function autoFz(){AUTO=null;if(M_().id!=="m224")return;const p=MP();if(!p||!p.t)return;const d=bushNear(p.t[0],p.t[1]);if(d==null)return;
-  const k=d<=BUSH_TOL?"bush":"hard";AUTO={k,d};if(S.ttKey===tKey())return;S.tt=k;S.fz=TTYPE[k].fz;save();fuzeUI();}
-function autoTxt(){if(!AUTO)return BUSH[S.map]?"":"";const man=S.ttKey===tKey();
-  const what=AUTO.k==="bush"?(AUTO.d<.5?"Target is in a bush":`Bush ${AUTO.d.toFixed(1)} m from target`):`No bush within ${BUSH_TOL} m · buildings and trenches not mapped yet`;
+function bushNear(u,v){return near(BG[S.map],u,v,BUSH_TOL);}
+function autoFz(){AUTO=null;if(M_().id!=="m224")return;const p=MP();if(!p||!p.t)return;
+  const db=BB[S.map] instanceof Uint8Array?near(BB[S.map],p.t[0],p.t[1],BUSH_TOL):Infinity,dv=near(BG[S.map],p.t[0],p.t[1],BUSH_TOL);if(dv==null)return;
+  const k=db<=BUSH_TOL?"bld":dv<=BUSH_TOL?"bush":"hard";AUTO={k,d:k==="bld"?db:dv};if(S.ttKey===tKey())return;S.tt=k;S.fz=TTYPE[k].fz;save();fuzeUI();}
+function autoTxt(){if(!AUTO)return "";const man=S.ttKey===tKey(),d=AUTO.d;
+  const what=AUTO.k==="bld"?(d<.5?"Target is in a building":`Building ${d.toFixed(1)} m away`):AUTO.k==="bush"?(d<.5?"Target is in a bush or under a tree":`Bush/tree ${d.toFixed(1)} m away`):`No bush or tree within ${BUSH_TOL} m · buildings not mapped yet`;
   return (man?"Your pick · ":"Auto · ")+what;}
+// "Show objects": draw what the calculator knows (green = bush/tree)
+const OV={on:false,cache:null};
+function drawObjects(){if(!OV.on)return;const a=BG[S.map],b=BB[S.map];if(!(a instanceof Uint8Array))return;const G=Math.round(MAPGEO[S.map].size);
+  const [u0,v0]=toUV(0,0),[u1,v1]=toUV(mc.width,mc.height),x0=Math.max(0,Math.floor(u0*G)),y0=Math.max(0,Math.floor(v0*G)),x1=Math.min(G,Math.ceil(u1*G)),y1=Math.min(G,Math.ceil(v1*G));
+  const W=x1-x0,H=y1-y0;if(W<=0||H<=0)return;const step=Math.max(1,Math.ceil(Math.max(W,H)/1400));
+  const cw=Math.ceil(W/step),ch=Math.ceil(H/step),c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d"),im=x.createImageData(cw,ch),D=im.data;
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const gx=x0+i*step,gy=y0+j*step,k=gy*G+gx,o=(j*cw+i)*4;
+    if(b instanceof Uint8Array&&b[k>>3]&(1<<(k&7))){D[o]=255;D[o+1]=40;D[o+2]=40;D[o+3]=190;}else if(a[k>>3]&(1<<(k&7))){D[o]=40;D[o+1]=230;D[o+2]=90;D[o+3]=120;}}
+  x.putImageData(im,0,0);const [px,py]=toPx(x0/G,y0/G),s=MV.sc*MV.W/G*step;mx.save();mx.imageSmoothingEnabled=false;mx.drawImage(c,px,py,cw*s,ch*s);mx.restore();}
 const TTYPE={bld:{n:"Building",fz:"dly"},tr:{n:"Trench",fz:"prx"},bush:{n:"Bushes / trees",fz:"nsb"},hard:{n:"Vehicle / hard ground",fz:"imp"}};
 for(const b of document.querySelectorAll("#gTT button"))b.addEventListener("click",e=>{e.stopPropagation();const k=b.dataset.tt;S.tt=k;S.fz=TTYPE[k].fz;S.ttKey=tKey();save();fuzeUI();render();});
 function fuzeUI(){const M=M_(),sh=SHELLS[M.id],on=M.id==="m224";$("fzsec").hidden=!sh;$("fz").hidden=!on;
